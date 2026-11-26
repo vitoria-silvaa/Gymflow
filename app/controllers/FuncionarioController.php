@@ -5,6 +5,8 @@
 require_once __DIR__ . '/../../config/sessao.php';
 require_once __DIR__ . '/../helpers/validacao.php';
 verificarRole(['Admin']);
+require_once __DIR__ . '/../helpers/validacao-cadastros.php';
+$csrfCadastro = gymflowCsrfCadastro('funcionarios');
 
 $baseUrl = BASE_URL . '/app/controllers/FuncionarioController.php';
 $acao = $_GET['acao'] ?? 'listar';
@@ -35,25 +37,8 @@ if ($acao === 'listar') {
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
-        if (empty($dados['nome']) || empty($dados['email']) || empty($dados['senha']) || empty($dados['role']) || $dados['id_filial'] <= 0) {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } elseif (
-            ($erroSenha = gymflowErroNovaSenha(
-                $dados['senha'],
-                $_POST['confirmar_senha'] ?? ''
-            )) !== null
-        ) {
-            $erro = $erroSenha;
-        } elseif (
-            ($erroSenha = gymflowErroNovaSenha(
-                $dados['senha'],
-                $_POST['confirmar_senha'] ?? '',
-                true
-            )) !== null
-        ) {
-            $erro = $erroSenha;
-        } else {
-            $operacao = 'atualizar';
+        if (($erro = gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', false)) === null) {
+            $operacao = 'cadastrar';
             require __DIR__ . '/../models/Funcionario.php';
 
             if (empty($erroModel)) {
@@ -101,9 +86,7 @@ if ($acao === 'listar') {
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
-        if (empty($dados['nome']) || empty($dados['email']) || empty($dados['role']) || $dados['id_filial'] <= 0) {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } else {
+        if (($erro = gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', true)) === null) {
             $operacao = 'atualizar';
             require __DIR__ . '/../models/Funcionario.php';
 

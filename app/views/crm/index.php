@@ -24,6 +24,10 @@ $colunas = [
     'Perdido' => 'crm-col-perdido'
 ];
 
+if (in_array('Em Atendimento', array_column($leads, 'status'), true)) {
+    $colunas['Em Atendimento'] = 'crm-col-contato';
+}
+
 $admin = ($_SESSION['usuario_role'] ?? '') === 'Admin';
 
 include __DIR__ . '/../shared/header.php';
@@ -284,6 +288,10 @@ include __DIR__ . '/../shared/sidebar.php';
                                             class="fin-form-select"
                                             aria-label="Etapa do lead"
                                             onchange="this.form.submit()">
+
+                                            <?php if (!in_array($lead['status'], $statusManuais, true)): ?>
+                                                <option value="" selected disabled>Selecione a nova etapa</option>
+                                            <?php endif; ?>
 
                                             <?php foreach (
                                                 $statusManuais as $opcao

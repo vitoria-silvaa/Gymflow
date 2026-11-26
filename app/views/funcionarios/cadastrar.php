@@ -32,6 +32,7 @@ include __DIR__ . '/../shared/sidebar.php';
 
     <section class="fin-table-card" style="padding: 24px;">
         <form action="<?= BASE_URL ?>/app/controllers/FuncionarioController.php?acao=cadastrar" method="POST">
+            <input type="hidden" name="csrf_cadastro" value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
             <h3 style="margin-bottom: 16px; font-size: 16px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Dados Básicos</h3>
 

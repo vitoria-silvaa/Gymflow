@@ -36,6 +36,7 @@ include __DIR__ . '/../shared/sidebar.php';
     <section class="fin-table-card" style="padding: 28px;">
 
         <form action="<?= BASE_URL ?>/app/controllers/PlanoController.php?acao=cadastrar" method="POST">
+            <input type="hidden" name="csrf_cadastro" value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px;">
 

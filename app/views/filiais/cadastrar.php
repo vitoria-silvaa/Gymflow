@@ -36,6 +36,7 @@ include __DIR__ . '/../shared/sidebar.php';
             class="form-editar-filial"
             action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=cadastrar"
             method="POST">
+            <input type="hidden" name="csrf_cadastro" value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="campo-editar-filial">
                 <label for="nome">Nome</label>

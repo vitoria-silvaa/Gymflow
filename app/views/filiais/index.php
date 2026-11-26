@@ -358,26 +358,27 @@ include __DIR__ . '/../shared/sidebar.php';
                             Editar
                         </a>
 
-                        <a
-                            href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status&id=<?= $filial['id'] ?>"
-                            class="fin-btn <?= $filial['ativo']
-                                ? 'fin-btn-danger'
-                                : 'fin-btn-primary'
-                            ?>"
-                            style="
-                                flex: 1;
-                                text-align: center;
-                                <?= $filial['ativo']
-                                    ? 'background: #EA4335; color: white;'
-                                    : ''
-                                ?>
-                            "
-                        >
-                            <?= $filial['ativo']
-                                ? 'Inativar'
-                                : 'Ativar'
-                            ?>
-                        </a>
+                        <form method="POST"
+      action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status"
+      style="flex:1;margin:0">
+
+    <input type="hidden"
+           name="csrf_cadastro"
+           value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
+
+    <input type="hidden"
+           name="id"
+           value="<?= (int) $filial['id'] ?>">
+
+    <button type="submit"
+            class="fin-btn <?= $filial['ativo'] ? 'fin-btn-danger' : 'fin-btn-primary' ?>"
+            style="width:100%;justify-content:center">
+
+        <?= $filial['ativo'] ? 'Inativar' : 'Ativar' ?>
+
+    </button>
+
+</form>
 
                     </div>
 

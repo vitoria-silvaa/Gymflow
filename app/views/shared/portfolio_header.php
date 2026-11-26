@@ -564,5 +564,3 @@ if (
 
         });
     </script>
-</body>
-</html>

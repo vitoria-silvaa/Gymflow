@@ -6,6 +6,8 @@ require_once __DIR__ . '/../../config/sessao.php';
 
 // Apenas funcionários autorizados gerenciam planos
 verificarRole(['Admin', 'Recepcao']);
+require_once __DIR__ . '/../helpers/validacao-cadastros.php';
+$csrfCadastro = gymflowCsrfCadastro('planos');
 
 $baseUrl = BASE_URL . '/app/controllers/PlanoController.php';
 $acao = $_GET['acao'] ?? 'listar';
@@ -33,11 +35,7 @@ elseif ($acao === 'cadastrar') {
 
         $dados['valor'] = str_replace(',', '.', $dados['valor']);
 
-        if ($dados['nome'] === '' || $dados['categoria'] === '' || $dados['valor'] === '' || $dados['duracao'] === '') {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } elseif (!is_numeric($dados['valor']) || $dados['valor'] < 0) {
-            $erro = "Por favor, insira um valor numérico válido maior ou igual a zero.";
-        } else {
+        if (($erro = gymflowErroPlano($dados)) === null) {
             $operacao = 'cadastrar';
             require __DIR__ . '/../models/Plano.php';
 
@@ -81,11 +79,7 @@ elseif ($acao === 'editar') {
 
         $dados['valor'] = str_replace(',', '.', $dados['valor']);
 
-        if ($dados['nome'] === '' || $dados['categoria'] === '' || $dados['valor'] === '' || $dados['duracao'] === '') {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } elseif (!is_numeric($dados['valor']) || $dados['valor'] < 0) {
-            $erro = "Por favor, insira um valor numérico válido maior ou igual a zero.";
-        } else {
+        if (($erro = gymflowErroPlano($dados)) === null) {
             $operacao = 'atualizar';
             require __DIR__ . '/../models/Plano.php';
 

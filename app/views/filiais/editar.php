@@ -38,6 +38,7 @@ include __DIR__ . '/../shared/sidebar.php';
             class="form-editar-filial"
             action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=editar&id=<?= $filial['id'] ?>"
             method="POST">
+            <input type="hidden" name="csrf_cadastro" value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
             <input
                 type="hidden"

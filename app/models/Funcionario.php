@@ -562,7 +562,7 @@ elseif ($operacao === 'atualizar') {
         // uma nova senha for informada.
         if ($novaSenha !== '') {
 
-            $sql .= ", password = :password";
+            $sql .= ", password = :password, remember_token = NULL, reset_token = NULL, reset_token_expires_at = NULL";
 
             $parametros[':password'] = password_hash(
                 $novaSenha,

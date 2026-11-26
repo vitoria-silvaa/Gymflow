@@ -4,6 +4,8 @@
 
 require_once __DIR__ . '/../../config/sessao.php';
 verificarRole(['Admin']);
+require_once __DIR__ . '/../helpers/validacao-cadastros.php';
+$csrfCadastro = gymflowCsrfCadastro('filiais');
 
 $baseUrl = BASE_URL . '/app/controllers/FilialController.php';
 $acao = $_GET['acao'] ?? 'listar';
@@ -34,9 +36,7 @@ if ($acao === 'listar') {
         $dados['responsavel'] = trim($_POST['responsavel'] ?? '');
         $dados['company_id']  = $_SESSION['company_id'] ?? 1;
 
-        if ($dados['nome'] === '' || $dados['cnpj'] === '' || $dados['responsavel'] === '') {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } else {
+        if (($erro = gymflowErroFilial($dados)) === null) {
             $operacao = 'cadastrar';
             require __DIR__ . '/../models/Filial.php';
 
@@ -82,9 +82,7 @@ if ($acao === 'listar') {
             'company_id'  => $filial['company_id'] ?? $_SESSION['company_id'] ?? 1
         ];
 
-        if ($dados['nome'] === '' || $dados['cnpj'] === '' || $dados['responsavel'] === '') {
-            $erro = "Por favor, preencha todos os campos obrigatórios (*).";
-        } else {
+        if (($erro = gymflowErroFilial($dados)) === null) {
             $operacao = 'atualizar';
             require __DIR__ . '/../models/Filial.php';
 
@@ -104,7 +102,13 @@ if ($acao === 'listar') {
 }
 
 /* 4. ATIVAR / INATIVAR FILIAL */ elseif ($acao === 'alternar_status') {
-    $id = (int) ($_GET['id'] ?? 0);
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        exit('Operacao nao permitida.');
+    }
+
+    $id = (int) ($_POST['id'] ?? 0);
 
     if ($id <= 0) {
         header("Location: $baseUrl?acao=listar");
