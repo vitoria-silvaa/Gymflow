@@ -124,7 +124,7 @@ $temaPainel =
 // 4. VALIDAR CORES
 // =============================================
 
-function validarCorGymflow($cor, $padrao)
+function validarCorGymflow(mixed $cor, string $padrao): string
 {
     if (!is_string($cor)) {
         return $padrao;
@@ -152,7 +152,7 @@ $corSecundaria = validarCorGymflow(
 // 5. CONTRASTE AUTOMÁTICO
 // =============================================
 
-function corTextoContrasteGymflow($hex)
+function corTextoContrasteGymflow(string $hex): string
 {
     $hex = ltrim($hex, '#');
 

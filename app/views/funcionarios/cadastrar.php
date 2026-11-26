@@ -1,4 +1,9 @@
 <?php
+if (!isset($csrfCadastro) || !is_string($csrfCadastro) || $csrfCadastro === '') {
+    http_response_code(403);
+    exit;
+}
+
 if (!isset($filiais)) {
     header("Location: " . BASE_URL . "/app/controllers/FuncionarioController.php?acao=cadastrar");
     exit;

@@ -1,7 +1,7 @@
 <?php
 // app/views/crm/index.php
 
-if (!isset($leads, $csrf, $baseUrl)) {
+if (!isset($leads, $csrf, $baseUrl, $statusManuais) || !is_array($statusManuais)) {
     http_response_code(403);
     exit;
 }

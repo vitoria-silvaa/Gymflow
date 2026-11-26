@@ -409,13 +409,11 @@ try {
 
         $alunos = [];
 
-        $cpf = is_string($cpf ?? null)
-            ? trim($cpf)
-            : '';
+        $cpf = $cpf ?? '';
+        $status = $status ?? '';
 
-        $status = is_string($status ?? null)
-            ? $status
-            : '';
+        $cpf = is_string($cpf) ? trim($cpf) : '';
+        $status = is_string($status) ? $status : '';
 
         $filial_id_filter = (int) (
             $filial_id_filter ?? 0

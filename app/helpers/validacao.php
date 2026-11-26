@@ -2,8 +2,8 @@
 // app/helpers/validacao.php
 
 function gymflowErroNovaSenha(
-    $senha,
-    $confirmacao,
+    mixed $senha,
+    mixed $confirmacao,
     bool $opcional = false
 ): ?string {
 
