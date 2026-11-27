@@ -1,9 +1,14 @@
 <?php
+if (!isset($csrfCadastro) || !is_string($csrfCadastro) || $csrfCadastro === '') {
+    http_response_code(403);
+    exit('Acesso nao autorizado.');
+}
+
 if (!isset($filiais)) {
     header(
         "Location: " .
-        BASE_URL .
-        "/app/controllers/FilialController.php?acao=listar"
+            BASE_URL .
+            "/app/controllers/FilialController.php?acao=listar"
     );
     exit;
 }
@@ -21,75 +26,10 @@ include __DIR__ . '/../shared/sidebar.php';
 
 <link
     rel="stylesheet"
-    href="<?= BASE_URL ?>/assets/css/jorge-financeiro.css"
->
-
-<style>
-    /* ========================================
-       STATUS DAS FILIAIS
-       ======================================== */
-
-    .card-filial .badge {
-        display: inline;
-
-        margin: 0;
-        padding: 0 !important;
-
-        background: none !important;
-        background-color: transparent !important;
-        background-image: none !important;
-
-        border: 0 !important;
-        border-radius: 0 !important;
-
-        box-shadow: none !important;
-
-        font-family: inherit !important;
-        font-size: 14px !important;
-        font-style: normal !important;
-        font-weight: 500 !important;
-        line-height: normal !important;
-
-        letter-spacing: normal !important;
-        text-transform: none !important;
-
-        filter: none !important;
-        outline: none !important;
-    }
-
-    /* Remove bolinhas, ícones ou detalhes automáticos */
-    .card-filial .badge::before,
-    .card-filial .badge::after {
-        content: none !important;
-        display: none !important;
-    }
-
-    /* FILIAL ATIVA */
-    .card-filial .badge.ativa {
-        color: #16835f !important;
-
-        background: none !important;
-        background-color: transparent !important;
-
-        border: 0 !important;
-        border-radius: 0 !important;
-
-        box-shadow: none !important;
-    }
-
-    /* FILIAL INATIVA */
-    .card-filial .badge.inativa {
-        color: #7a8694 !important;
-
-        background: none !important;
-        background-color: transparent !important;
-
-        border: 0 !important;
-        border-radius: 0 !important;
-
-        box-shadow: none !important;
-    }
-</style>
+    href="<?= BASE_URL ?>/assets/css/jorge-financeiro.css">
+<link
+    rel="stylesheet"
+    href="<?= BASE_URL ?>/assets/css/filiais.css">
 
 <main class="filiais-page">
 
@@ -107,24 +47,6 @@ include __DIR__ . '/../shared/sidebar.php';
 
     <?php endif; ?>
 
-    <script>
-        setTimeout(function () {
-
-            const mensagem =
-                document.querySelector('.mensagem-sucesso');
-
-            if (mensagem) {
-
-                mensagem.style.opacity = '0';
-
-                setTimeout(function () {
-                    mensagem.remove();
-                }, 300);
-            }
-
-        }, 3000);
-    </script>
-
     <div class="filiais-topo">
 
         <div class="filiais-titulo">
@@ -139,51 +61,37 @@ include __DIR__ . '/../shared/sidebar.php';
 
         </div>
 
-        <div
-            class="filiais-acoes"
-            style="
-                display: flex;
-                gap: 12px;
-                align-items: center;
-            "
-        >
+        <div class="filiais-acoes">
 
             <form
                 method="GET"
-                action="<?= BASE_URL ?>/app/controllers/FilialController.php"
-            >
+                action="<?= BASE_URL ?>/app/controllers/FilialController.php">
 
                 <input
                     type="hidden"
                     name="acao"
-                    value="listar"
-                >
+                    value="listar">
 
                 <select
                     name="status"
-                    class="fin-select"
-                    onchange="this.form.submit()"
-                    style="padding: 8px 12px;"
-                >
+                    class="fin-select filiais-filtro-select"
+                    onchange="this.form.submit()">
 
                     <option
                         value=""
-                        <?= $statusFiltro === '' ? 'selected' : '' ?>
-                    >
+                        <?= $statusFiltro === '' ? 'selected' : '' ?>>
                         Todos
                     </option>
 
                     <option
                         value="Ativa"
-                        <?= $statusFiltro === 'Ativa' ? 'selected' : '' ?>
-                    >
+                        <?= $statusFiltro === 'Ativa' ? 'selected' : '' ?>>
                         Ativo
                     </option>
 
                     <option
                         value="Inativa"
-                        <?= $statusFiltro === 'Inativa' ? 'selected' : '' ?>
-                    >
+                        <?= $statusFiltro === 'Inativa' ? 'selected' : '' ?>>
                         Inativo
                     </option>
 
@@ -193,8 +101,7 @@ include __DIR__ . '/../shared/sidebar.php';
 
             <a
                 class="fin-btn fin-btn-primary"
-                href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=cadastrar"
-            >
+                href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=cadastrar">
                 + Nova Filial
             </a>
 
@@ -227,8 +134,7 @@ include __DIR__ . '/../shared/sidebar.php';
                         </h2>
 
                         <span
-                            class="badge <?= $filial['ativo'] ? 'ativa' : 'inativa' ?>"
-                        >
+                            class="badge <?= $filial['ativo'] ? 'ativa' : 'inativa' ?>">
                             <?= $filial['ativo'] ? 'Ativa' : 'Inativa' ?>
                         </span>
 
@@ -339,46 +245,36 @@ include __DIR__ . '/../shared/sidebar.php';
 
                     </div>
 
-                    <div
-                        class="card-footer"
-                        style="
-                            display: flex;
-                            gap: 8px;
-                        "
-                    >
+                    <div class="card-footer">
 
                         <a
                             class="fin-btn fin-btn-secondary"
-                            style="
-                                flex: 1;
-                                text-align: center;
-                            "
-                            href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=editar&id=<?= $filial['id'] ?>"
-                        >
+                            href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=editar&id=<?= $filial['id'] ?>">
                             Editar
                         </a>
 
-                        <form method="POST"
-      action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status"
-      style="flex:1;margin:0">
+                        <form
+                            method="POST"
+                            action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status"
+                            style="flex:1;margin:0">
+                            <input
+                                type="hidden"
+                                name="csrf_cadastro"
+                                value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
-    <input type="hidden"
-           name="csrf_cadastro"
-           value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
+                            <input
+                                type="hidden"
+                                name="id"
+                                value="<?= (int) $filial['id'] ?>">
 
-    <input type="hidden"
-           name="id"
-           value="<?= (int) $filial['id'] ?>">
+                            <button
+                                type="submit"
+                                class="fin-btn <?= $filial['ativo'] ? 'fin-btn-danger fin-btn-inativar' : 'fin-btn-primary' ?>"
+                                style="width:100%;justify-content:center">
+                                <?= $filial['ativo'] ? 'Inativar' : 'Ativar' ?>
+                            </button>
 
-    <button type="submit"
-            class="fin-btn <?= $filial['ativo'] ? 'fin-btn-danger' : 'fin-btn-primary' ?>"
-            style="width:100%;justify-content:center">
-
-        <?= $filial['ativo'] ? 'Inativar' : 'Ativar' ?>
-
-    </button>
-
-</form>
+                        </form>
 
                     </div>
 
@@ -391,6 +287,8 @@ include __DIR__ . '/../shared/sidebar.php';
     </div>
 
 </main>
+
+<script src="<?= BASE_URL ?>/assets/js/filiais.js" defer></script>
 
 <?php
 include __DIR__ . '/../shared/footer.php';
