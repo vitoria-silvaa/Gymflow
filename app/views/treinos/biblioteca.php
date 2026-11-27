@@ -69,7 +69,8 @@ $mensagensSucesso = [
 $mensagensErro = [
     'invalido' => 'Exercício inválido.',
     'nao_encontrado' => 'Exercício não encontrado.',
-    'exclusao' => 'Não foi possível excluir o exercício.'
+    'exclusao' => 'Não foi possível excluir o exercício.',
+    'metodo_invalido' => 'Operação de exclusão permitida apenas via formulário seguro (POST).'
 ];
 
 $codigoSucesso = $_GET['sucesso'] ?? '';
@@ -419,14 +420,37 @@ require __DIR__ . '/../shared/sidebar.php';
 
                             </a>
 
-                            <a
-                                href="<?= $esc($urlExcluir) ?>"
-                                class="exercicio-btn-excluir"
-                                onclick="return confirm('Deseja desativar este exercício?');">
+                            <form
+                                method="POST"
+                                action="<?= $esc($urlController) ?>"
+                                style="display: contents;"
+                                onsubmit="return confirm('Deseja desativar este exercício?');">
 
-                                Excluir
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= $esc($_SESSION['exercicio_csrf'] ?? '') ?>">
 
-                            </a>
+                                <input
+                                    type="hidden"
+                                    name="acao"
+                                    value="excluir">
+
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value="<?= (int) $id ?>">
+
+                                <button
+                                    type="submit"
+                                    class="exercicio-btn-excluir"
+                                    style="width: 100%; font-family: inherit; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+
+                                    Excluir
+
+                                </button>
+
+                            </form>
 
                         </div>
 

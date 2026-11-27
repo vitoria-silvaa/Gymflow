@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../config/sessao.php';
 require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../models/Database.php';
 require_once __DIR__ . '/../models/Matricula.php';
+require_once __DIR__ . '/../helpers/validacao.php';
 
 $baseUrl = BASE_URL .
     '/app/controllers/MatriculaController.php';
@@ -534,33 +535,23 @@ try {
                     $erros
                 );
 
-                $senha = is_string($_POST['senha'] ?? null)
-                    ? $_POST['senha']
-                    : '';
-
+                $senha = $_POST['senha'] ?? '';
+                $confirmacao = $_POST['confirmar_senha'] ?? '';
                 $hash = $dados['senha_hash'] ?? '';
 
-                if ($senha !== '' || $hash === '') {
+                $erroSenha = gymflowErroNovaSenha(
+                    $senha,
+                    $confirmacao,
+                    is_string($hash) && $hash !== ''
+                );
 
-                    $tamanho = preg_match_all('/./us', $senha);
-
-                    if (
-                        $tamanho === false ||
-                        $tamanho < 8 ||
-                        strlen($senha) > 72 ||
-                        str_contains($senha, "\0")
-                    ) {
-
-                        $erros['senha'] =
-                            'Use uma senha com pelo menos 8 caracteres e até 72 bytes.';
-
-                    } else {
-
-                        $hash = password_hash(
-                            $senha,
-                            PASSWORD_DEFAULT
-                        );
+                if ($erroSenha !== null) {
+                    $erros['senha'] = $erroSenha;
+                    if ($erroSenha === 'As senhas não coincidem.') {
+                        $erros['confirmar_senha'] = $erroSenha;
                     }
+                } elseif ($senha !== '') {
+                    $hash = password_hash($senha, PASSWORD_DEFAULT);
                 }
 
                 $dados = array_merge($dados, $entrada);

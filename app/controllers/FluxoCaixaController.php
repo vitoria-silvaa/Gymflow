@@ -8,7 +8,7 @@ verificarRole(['Admin']);
 $acao = $_GET['acao'] ?? 'listar';
 
 // Valida as datas recebidas pelos filtros
-function validarDataFluxo($valor, $formato)
+function validarDataFluxo(mixed $valor, string $formato): bool
 {
     if (!is_string($valor)) {
         return false;
@@ -186,6 +186,28 @@ if ($acao === 'lancar') {
 
     $tituloPagina = "Lançar custo";
 
+    require_once __DIR__ . '/../models/Database.php';
+
+    $company_id = (int) ($_SESSION['company_id'] ?? 0);
+
+    $stmtFiliais = $pdo->prepare("
+        SELECT id, nome
+        FROM filiais
+        WHERE company_id = ?
+            AND ativo = 1
+        ORDER BY nome ASC
+    ");
+    $stmtFiliais->execute([$company_id]);
+    $filiais = $stmtFiliais->fetchAll(PDO::FETCH_ASSOC);
+
+    if (
+        !isset($_SESSION['fluxo_caixa_csrf']) ||
+        !is_string($_SESSION['fluxo_caixa_csrf']) ||
+        $_SESSION['fluxo_caixa_csrf'] === ''
+    ) {
+        $_SESSION['fluxo_caixa_csrf'] = bin2hex(random_bytes(32));
+    }
+
     require __DIR__ . '/../views/fluxo_caixa/lancar.php';
 
     exit;
@@ -195,33 +217,98 @@ if ($acao === 'lancar') {
 // Confirmar lançamento
 if ($acao === 'confirmar_lancamento') {
 
-    $descricao = trim($_POST['descricao'] ?? '');
-    $categoria = trim($_POST['categoria'] ?? '');
-    $valor = $_POST['valor'] ?? '';
-    $data = trim($_POST['data'] ?? '');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit('Método não permitido.');
+    }
+
+    $tokenRecebido = $_POST['csrf_token'] ?? '';
+    $tokenSessao = $_SESSION['fluxo_caixa_csrf'] ?? '';
+
+    if (
+        !is_string($tokenRecebido) ||
+        !is_string($tokenSessao) ||
+        $tokenSessao === '' ||
+        !hash_equals($tokenSessao, $tokenRecebido)
+    ) {
+        http_response_code(403);
+        exit('Ação não autorizada. Token de validação inválido ou expirado.');
+    }
+
+    $descricao = trim((string) ($_POST['descricao'] ?? ''));
+    $categoria = trim((string) ($_POST['categoria'] ?? ''));
+    $valorRaw = str_replace(',', '.', trim((string) ($_POST['valor'] ?? '')));
+    $valor = is_numeric($valorRaw) ? (float) $valorRaw : 0.0;
+    $data = trim((string) ($_POST['data'] ?? ''));
+    $filial_id_recebida = (int) ($_POST['filial_id'] ?? 0);
 
     if (
         $descricao === '' ||
         $categoria === '' ||
-        $valor === '' ||
-        $data === ''
+        $valor <= 0 ||
+        $data === '' ||
+        !validarDataFluxo($data, 'Y-m-d')
     ) {
         header(
             "Location: " . BASE_URL .
-            "/app/controllers/FluxoCaixaController.php"
+            "/app/controllers/FluxoCaixaController.php?acao=lancar&erro=campos"
         );
 
         exit;
     }
 
+    require_once __DIR__ . '/../models/Database.php';
+
+    $company_id = (int) ($_SESSION['company_id'] ?? 0);
+    if ($company_id <= 0) {
+        http_response_code(403);
+        exit('Acesso negado. Academia não identificada.');
+    }
+
+    // Valida se a filial recebida pertence à empresa do usuário, está ativa e pode ser acessada pelo perfil
+    $stmtCheckFilial = $pdo->prepare("
+        SELECT id
+        FROM filiais
+        WHERE id = ?
+          AND company_id = ?
+          AND ativo = 1
+        LIMIT 1
+    ");
+    $stmtCheckFilial->execute([$filial_id_recebida, $company_id]);
+    $filialValida = (int) ($stmtCheckFilial->fetchColumn() ?: 0);
+
+    // Se o perfil/sessão possuir restrição de filial específica, deve corresponder
+    $sessaoFilialId = (int) ($_SESSION['filial_id'] ?? 0);
+    if ($sessaoFilialId > 0 && $filialValida !== $sessaoFilialId) {
+        $filialValida = 0;
+    }
+
+    if ($filialValida <= 0) {
+        header(
+            "Location: " . BASE_URL .
+            "/app/controllers/FluxoCaixaController.php?acao=lancar&erro=filial_invalida"
+        );
+
+        exit;
+    }
+
+    $filial_id = $filialValida;
     $operacao = 'criar_custo';
 
     require __DIR__ . '/../models/FluxoCaixa.php';
 
-    header(
-        "Location: " . BASE_URL .
-        "/app/controllers/FluxoCaixaController.php"
-    );
+    if (!empty($sucessoOperacao)) {
+        header(
+            "Location: " . BASE_URL .
+            "/app/controllers/FluxoCaixaController.php?sucesso=lancado"
+        );
+    } else {
+        header(
+            "Location: " . BASE_URL .
+            "/app/controllers/FluxoCaixaController.php?acao=lancar&erro=falha_salvar"
+        );
+    }
 
     exit;
 }

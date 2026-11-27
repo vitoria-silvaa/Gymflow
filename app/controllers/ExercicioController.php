@@ -61,7 +61,7 @@ function redirecionarExercicios(
     exit;
 }
 
-function obterIdExercicio($valor): int
+function obterIdExercicio(mixed $valor): int
 {
     $id = filter_var(
         $valor,
@@ -76,7 +76,7 @@ function obterIdExercicio($valor): int
     return $id === false ? 0 : (int) $id;
 }
 
-function obterTextoExercicio($valor): string
+function obterTextoExercicio(mixed $valor): string
 {
     return is_string($valor)
         ? trim($valor)
@@ -464,22 +464,32 @@ if (
 // 9. DESATIVAR EXERCÍCIO
 // ==========================================
 
-// Mantido por compatibilidade com biblioteca.php.
-// Migrar posteriormente para POST + CSRF.
-
 if (
-    $metodo === 'GET' &&
-    $acaoGet === 'excluir'
+    $metodo === 'POST' &&
+    $acaoPost === 'excluir'
 ) {
 
     $id = obterIdExercicio(
-        $_GET['id'] ?? null
+        $_POST['id'] ?? null
     );
 
     if (!$id) {
 
         redirecionarExercicios(
             'erro=invalido'
+        );
+    }
+
+    // Valida propriedade do exercício e se pertence à academia
+    $exercicio = buscarExercicioPorId(
+        $pdo,
+        $id
+    );
+
+    if (!$exercicio) {
+
+        redirecionarExercicios(
+            'erro=nao_encontrado'
         );
     }
 
@@ -501,6 +511,17 @@ if (
             'erro=exclusao'
         );
     }
+}
+
+// Bloqueia a antiga operação por GET para proteger contra exclusão indevida e requisições sem CSRF.
+if (
+    $metodo === 'GET' &&
+    $acaoGet === 'excluir'
+) {
+
+    redirecionarExercicios(
+        'erro=metodo_invalido'
+    );
 }
 
 // ==========================================

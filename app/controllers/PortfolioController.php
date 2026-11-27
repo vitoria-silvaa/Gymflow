@@ -66,6 +66,19 @@ if ($acao === 'salvar') {
         exit('Método não permitido.');
     }
 
+    $tokenRecebido = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    $tokenSessao = $_SESSION['portfolio_csrf'] ?? '';
+
+    if (
+        !is_string($tokenRecebido) ||
+        !is_string($tokenSessao) ||
+        $tokenSessao === '' ||
+        !hash_equals($tokenSessao, $tokenRecebido)
+    ) {
+        http_response_code(403);
+        exit('Ação não autorizada. Token de validação inválido ou expirado. Atualize a página e tente novamente.');
+    }
+
     // A empresa continua sendo exclusivamente
     // aquela identificada na sessão.
     $operacao = 'salvar';
@@ -128,6 +141,14 @@ if (
 
         exit('Não foi possível carregar as configurações ' .
             'do site. Tente novamente.');
+    }
+
+    if (
+        !isset($_SESSION['portfolio_csrf']) ||
+        !is_string($_SESSION['portfolio_csrf']) ||
+        $_SESSION['portfolio_csrf'] === ''
+    ) {
+        $_SESSION['portfolio_csrf'] = bin2hex(random_bytes(32));
     }
 
     require __DIR__ . '/../views/portfolio/index.php';

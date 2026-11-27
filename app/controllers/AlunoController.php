@@ -217,32 +217,30 @@ try {
         exit;
     }
 
-    // Bloquear os fluxos antigos de cadastro e matrícula.
-
+    // Redireciona fluxos antigos de cadastro e matrícula diretamente para a Matrícula Unificada interna
     if (in_array(
         $acao,
         ['cadastrar', 'matricular'],
         true
     )) {
-
-        $_SESSION['aluno_flash'] = [
-            'erro' =>
-                'A matrícula interna está sendo integrada ao novo fluxo.'
-        ];
-
-        $redirecionar($baseUrl . '?acao=listar');
+        header(
+            'Location: ' . BASE_URL .
+            '/app/controllers/MatriculaController.php?acao=identificacao&modo=interno&novo=1',
+            true,
+            302
+        );
+        exit;
     }
 
-    // A baixa antiga não pode mais atualizar contas.
-
+    // Redireciona fluxo antigo de baixa financeira para o novo módulo de Recebimentos
     if ($acao === 'pagar') {
-
-        $_SESSION['aluno_flash'] = [
-            'erro' =>
-                'Os pagamentos devem ser confirmados no módulo Recebimentos.'
-        ];
-
-        $redirecionar($baseUrl . '?acao=listar');
+        header(
+            'Location: ' . BASE_URL .
+            '/app/controllers/RecebimentoController.php',
+            true,
+            302
+        );
+        exit;
     }
 
     $redirecionar($baseUrl . '?acao=listar');

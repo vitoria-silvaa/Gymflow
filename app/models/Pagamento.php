@@ -27,16 +27,24 @@ elseif ($operacao === 'atualizar_status') {
         if ($pagamento) {
             $pdo->beginTransaction();
 
-            $stmtUpdate = $pdo->prepare("UPDATE pagamentos SET status = :status WHERE id = :id");
+            $stmtUpdate = $pdo->prepare("UPDATE pagamentos SET status = :status, confirmado_em = COALESCE(confirmado_em, NOW()) WHERE id = :id");
             $stmtUpdate->execute([
                 ':status' => $novo_status,
                 ':id'     => $pagamento['id']
             ]);
 
-            // Se aprovado, ativa a matrícula e liquida a 1ª fatura em contas
+            // Se aprovado, ativa a matrícula, ativa o aluno e liquida a 1ª fatura em contas
             if ($novo_status === 'aprovado') {
-                $stmtAtiva = $pdo->prepare("UPDATE matriculas SET ativa = TRUE WHERE id = :matricula_id");
+                $stmtAtiva = $pdo->prepare("UPDATE matriculas SET ativa = 1, status_matricula = 'ativa' WHERE id = :matricula_id");
                 $stmtAtiva->execute([':matricula_id' => $pagamento['matricula_id']]);
+
+                $stmtAluno = $pdo->prepare("
+                    UPDATE alunos a
+                    INNER JOIN matriculas m ON m.aluno_id = a.id
+                    SET a.status = 'Ativo'
+                    WHERE m.id = :matricula_id AND a.status = 'Inativo'
+                ");
+                $stmtAluno->execute([':matricula_id' => $pagamento['matricula_id']]);
 
                 $forma = ($pagamento['metodo'] === 'pix') ? 'PIX' : 'Cartão de Crédito';
                 $stmtConta = $pdo->prepare("
@@ -49,6 +57,15 @@ elseif ($operacao === 'atualizar_status') {
                     ':forma'        => $forma,
                     ':matricula_id' => $pagamento['matricula_id']
                 ]);
+
+                // Atualiza o status do lead para 'Convertido' caso a matrícula tenha origem no CRM
+                $stmtLead = $pdo->prepare("
+                    UPDATE leads l
+                    INNER JOIN matriculas m ON m.lead_id = l.id
+                    SET l.status = 'Convertido'
+                    WHERE m.id = :matricula_id AND l.status <> 'Convertido'
+                ");
+                $stmtLead->execute([':matricula_id' => $pagamento['matricula_id']]);
             }
 
             $pdo->commit();

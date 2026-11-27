@@ -4,6 +4,13 @@
 
 require_once __DIR__ . '/../../config/sessao.php';
 verificarRole(['Admin']);
+
+$company_id = (int) ($_SESSION['company_id'] ?? 0);
+if ($company_id <= 0) {
+    http_response_code(403);
+    exit('Acesso negado. Academia não identificada.');
+}
+
 require_once __DIR__ . '/../helpers/validacao-cadastros.php';
 $csrfCadastro = gymflowCsrfCadastro('filiais');
 
@@ -34,7 +41,7 @@ if ($acao === 'listar') {
         $dados['complemento'] = trim($_POST['complemento'] ?? '');
         $dados['email']       = trim($_POST['email'] ?? '');
         $dados['responsavel'] = trim($_POST['responsavel'] ?? '');
-        $dados['company_id']  = $_SESSION['company_id'] ?? 1;
+        $dados['company_id']  = $company_id;
 
         if (($erro = gymflowErroFilial($dados)) === null) {
             $operacao = 'cadastrar';
@@ -79,7 +86,7 @@ if ($acao === 'listar') {
             'complemento' => trim($_POST['complemento'] ?? ''),
             'email'       => trim($_POST['email'] ?? ''),
             'responsavel' => trim($_POST['responsavel'] ?? ''),
-            'company_id'  => $filial['company_id'] ?? $_SESSION['company_id'] ?? 1
+            'company_id'  => (int) ($filial['company_id'] ?? $company_id)
         ];
 
         if (($erro = gymflowErroFilial($dados)) === null) {

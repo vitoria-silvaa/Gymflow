@@ -850,9 +850,14 @@ HTML;
     $sucesso = '';
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        $nova_senha = $_POST['nova_senha'] ?? '';
+        $nova_senha = (string) ($_POST['nova_senha'] ?? '');
+        $confirmar_senha = (string) ($_POST['confirmar_senha'] ?? '');
 
-        if (strlen($nova_senha) >= 6) {
+        require_once __DIR__ . '/../helpers/validacao.php';
+
+        $erroSenha = gymflowErroNovaSenha($nova_senha, $confirmar_senha, false);
+
+        if ($erroSenha === null) {
             $hash = password_hash($nova_senha, PASSWORD_DEFAULT);
 
             // Salva a nova senha e invalida o token usado.
@@ -873,7 +878,7 @@ HTML;
                 . "/app/controllers/LoginController.php?acao=login'>"
                 . "Fazer Login</a>";
         } else {
-            $erro = "A senha deve ter pelo menos 6 caracteres.";
+            $erro = $erroSenha;
         }
     }
 

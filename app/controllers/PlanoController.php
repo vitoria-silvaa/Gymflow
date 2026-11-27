@@ -6,6 +6,13 @@ require_once __DIR__ . '/../../config/sessao.php';
 
 // Apenas funcionários autorizados gerenciam planos
 verificarRole(['Admin', 'Recepcao']);
+
+$company_id = (int) ($_SESSION['company_id'] ?? 0);
+if ($company_id <= 0) {
+    http_response_code(403);
+    exit('Acesso negado. Academia não identificada.');
+}
+
 require_once __DIR__ . '/../helpers/validacao-cadastros.php';
 $csrfCadastro = gymflowCsrfCadastro('planos');
 
@@ -31,7 +38,7 @@ elseif ($acao === 'cadastrar') {
         $dados['categoria'] = trim($_POST['categoria'] ?? '');
         $dados['valor'] = trim($_POST['valor'] ?? '');
         $dados['duracao'] = $_POST['duracao'] ?? '';
-        $dados['company_id'] = $_SESSION['company_id'] ?? 1;
+        $dados['company_id'] = $company_id;
 
         $dados['valor'] = str_replace(',', '.', $dados['valor']);
 

@@ -682,6 +682,16 @@ if ($interno) {
                             $attrsSenha
                         );
 
+                        $attrsConfirmacao = $attrsSenha;
+                        $attrsConfirmacao['placeholder'] = 'Repita a senha';
+
+                        $campo(
+                            'confirmar_senha',
+                            'Confirmar senha' . (empty($dados['senha_hash']) ? ' *' : ''),
+                            'password',
+                            $attrsConfirmacao
+                        );
+
                         ?>
 
                         <?php if ($interno): ?>

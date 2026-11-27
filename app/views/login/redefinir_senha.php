@@ -231,7 +231,8 @@ $vRecuperacao = is_file($cssRecuperacao)
                                         class="form-input auth-input"
                                         placeholder="Digite sua nova senha"
                                         autocomplete="new-password"
-                                        minlength="6"
+                                        minlength="8"
+                                        maxlength="72"
                                         required>
 
                                     <button
@@ -276,8 +277,73 @@ $vRecuperacao = is_file($cssRecuperacao)
                                 </div>
 
                                 <p class="auth-hint">
-                                    Utilize pelo menos 6 caracteres.
+                                    Utilize de 8 a 72 caracteres.
                                 </p>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label
+                                    for="confirmar_senha"
+                                    class="form-label">
+
+                                    Confirmar nova senha
+                                </label>
+
+                                <div class="input-wrapper">
+
+                                    <input
+                                        type="password"
+                                        id="confirmar_senha"
+                                        name="confirmar_senha"
+                                        class="form-input auth-input"
+                                        placeholder="Repita sua nova senha"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        maxlength="72"
+                                        required>
+
+                                    <button
+                                        type="button"
+                                        class="senha-toggle"
+                                        id="toggleConfirmarSenha"
+                                        aria-label="Mostrar confirmação de senha"
+                                        aria-pressed="false">
+
+                                        <svg
+                                            class="icone-olho"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="12"
+                                            height="12"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true">
+
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="8"/>
+
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="4"/>
+
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="1.5"
+                                                fill="currentColor"/>
+                                        </svg>
+
+                                    </button>
+
+                                </div>
 
                             </div>
 
@@ -309,43 +375,48 @@ $vRecuperacao = is_file($cssRecuperacao)
 
     <script>
         (function () {
-            function iniciarBotaoSenha() {
-                const campoSenha = document.getElementById('nova_senha');
-                const botaoOlho = document.getElementById('toggleSenha');
+            function configurarToggle(campoId, botaoId) {
+                const campo = document.getElementById(campoId);
+                const botao = document.getElementById(botaoId);
 
-                if (!campoSenha || !botaoOlho) {
+                if (!campo || !botao) {
                     return;
                 }
 
-                botaoOlho.addEventListener('click', function (event) {
+                botao.addEventListener('click', function (event) {
                     event.preventDefault();
                     event.stopPropagation();
 
-                    const senhaVisivel = campoSenha.type === 'text';
+                    const senhaVisivel = campo.type === 'text';
 
-                    campoSenha.type = senhaVisivel
+                    campo.type = senhaVisivel
                         ? 'password'
                         : 'text';
 
-                    botaoOlho.setAttribute(
+                    botao.setAttribute(
                         'aria-label',
                         senhaVisivel ? 'Mostrar senha' : 'Ocultar senha'
                     );
 
-                    botaoOlho.setAttribute(
+                    botao.setAttribute(
                         'aria-pressed',
                         senhaVisivel ? 'false' : 'true'
                     );
                 });
             }
 
+            function iniciarBotoesSenha() {
+                configurarToggle('nova_senha', 'toggleSenha');
+                configurarToggle('confirmar_senha', 'toggleConfirmarSenha');
+            }
+
             if (document.readyState === 'loading') {
                 document.addEventListener(
                     'DOMContentLoaded',
-                    iniciarBotaoSenha
+                    iniciarBotoesSenha
                 );
             } else {
-                iniciarBotaoSenha();
+                iniciarBotoesSenha();
             }
         })();
     </script>

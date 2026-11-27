@@ -24,8 +24,12 @@ $colunas = [
     'Perdido' => 'crm-col-perdido'
 ];
 
-if (in_array('Em Atendimento', array_column($leads, 'status'), true)) {
-    $colunas['Em Atendimento'] = 'crm-col-contato';
+// Garante que qualquer lead com status legado ou personalizado apareça no quadro Kanban
+foreach ($leads as $l) {
+    $st = (string) ($l['status'] ?? '');
+    if ($st !== '' && !isset($colunas[$st])) {
+        $colunas[$st] = 'crm-col-contato';
+    }
 }
 
 $admin = ($_SESSION['usuario_role'] ?? '') === 'Admin';

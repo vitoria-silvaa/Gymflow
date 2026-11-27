@@ -774,6 +774,15 @@ final class MatriculaModel
                     'Revise os dados pessoais antes de continuar.'
                 );
             }
+        } else {
+            $hashCandidato = $dados['senha_hash'] ?? '';
+            if (
+                is_string($hashCandidato) &&
+                $hashCandidato !== '' &&
+                password_get_info($hashCandidato)['algoName'] !== 'unknown'
+            ) {
+                $hash = $hashCandidato;
+            }
         }
 
         $this->pdo->beginTransaction();
@@ -852,6 +861,17 @@ final class MatriculaModel
 
                 $aluno = $existenteId;
                 $nomeAluno = $existente['nome'];
+
+                if ($hash !== '') {
+                    $this->consultar(
+                        "UPDATE users
+                         SET password = ?
+                         WHERE aluno_id = ?
+                           AND role = 'Aluno'
+                           AND company_id = ?",
+                        [$hash, $aluno, $this->empresa]
+                    );
+                }
 
             } else {
 

@@ -181,6 +181,8 @@ elseif ($operacao === 'criar_custo') {
     }
 
 
+    $sucessoOperacao = false;
+
     // Validação dos dados do lançamento
     if (
         $descricao !== '' &&
@@ -190,12 +192,13 @@ elseif ($operacao === 'criar_custo') {
         $filial_id_custo > 0
     ) {
 
-        // Confirma que a filial pertence à empresa logada
+        // Confirma que a filial pertence à empresa logada e está ativa
         $stmtF = $pdo->prepare("
             SELECT id
             FROM filiais
             WHERE id = ?
                 AND company_id = ?
+                AND ativo = 1
             LIMIT 1
         ");
 
@@ -224,13 +227,13 @@ elseif ($operacao === 'criar_custo') {
                 )
             ");
 
-            $stmt->execute([
+            $sucessoOperacao = $stmt->execute([
                 ':filial_id' => $filial_id_custo,
                 ':descricao' => $descricao,
                 ':categoria' => $categoria,
                 ':valor' => $valor,
                 ':data' => $data
-            ]);
+            ]) && $stmt->rowCount() > 0;
         }
     }
 }

@@ -71,6 +71,11 @@ if (($resultado ?? 0) > 0) {
 
     </div>
 
+    <?php if (isset($_GET['sucesso']) && $_GET['sucesso'] === 'lancado'): ?>
+        <div class="fin-alerta fin-alerta-sucesso" style="margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.3); color: #22c55e; font-size: 14px;">
+            Despesa registrada com sucesso no fluxo de caixa!
+        </div>
+    <?php endif; ?>
 
     <!-- =====================================
          FILTROS DE CONSULTA

@@ -22,7 +22,9 @@
            method="POST"
            action="<?= BASE_URL ?>/app/controllers/PortfolioController.php?acao=salvar"
            id="portfolioForm"
+           data-csrf="<?= htmlspecialchars($_SESSION['portfolio_csrf'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
            enctype="multipart/form-data">
+           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['portfolio_csrf'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
            <header class="portfolio-admin-header">
                <div>
                    <span class="portfolio-admin-eyebrow">PRESENÇA DIGITAL</span>

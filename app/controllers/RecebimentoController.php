@@ -6,7 +6,12 @@ ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../../config/sessao.php';
 
-verificarRole(['Recepcao']);
+verificarRole(['Admin', 'Recepcao']);
+
+if (($_SESSION['usuario_role'] ?? '') === 'Admin') {
+    header('Location: ' . BASE_URL . '/app/controllers/FinanceiroController.php');
+    exit;
+}
 
 require_once __DIR__ . '/../../config/conexao.php';
 require_once __DIR__ . '/../models/Recebimento.php';

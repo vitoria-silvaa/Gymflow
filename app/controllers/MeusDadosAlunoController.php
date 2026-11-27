@@ -217,23 +217,17 @@ if ($metodo === 'POST') {
                 );
             }
 
-            if (
-                mb_strlen($novaSenha) < 8 ||
-                strlen($novaSenha) > 72 ||
-                strpos($novaSenha, "\0") !== false
-            ) {
+            require_once __DIR__ . '/../helpers/validacao.php';
 
-                throw new DomainException(
-                    'A nova senha deve ter pelo menos 8 caracteres ' .
-                        'e respeitar o limite de 72 bytes.'
-                );
-            }
+            $erroSenha = gymflowErroNovaSenha(
+                $novaSenha,
+                $confirmacao,
+                false
+            );
 
-            if ($novaSenha !== $confirmacao) {
+            if ($erroSenha !== null) {
 
-                throw new DomainException(
-                    'As novas senhas não coincidem.'
-                );
+                throw new DomainException($erroSenha);
             }
 
             alterarSenhaMeusDados(
