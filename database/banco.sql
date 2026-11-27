@@ -127,9 +127,17 @@ CREATE TABLE matriculas (
     valor NUMERIC(10, 2) NOT NULL CHECK (valor >= 0),
     desconto NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (desconto >= 0),
     ativa BOOLEAN NOT NULL DEFAULT TRUE,
+    origem VARCHAR(20) DEFAULT NULL,
+    status_matricula VARCHAR(20) DEFAULT NULL,
+    criado_em DATETIME DEFAULT NULL,
+    filial_id INT DEFAULT NULL,
+    criado_por INT DEFAULT NULL,
+    lead_id INT DEFAULT NULL,
     CHECK (fim >= inicio),
     FOREIGN KEY (aluno_id) REFERENCES alunos (id) ON DELETE CASCADE,
-    FOREIGN KEY (plano_id) REFERENCES planos (id) ON DELETE RESTRICT
+    FOREIGN KEY (plano_id) REFERENCES planos (id) ON DELETE RESTRICT,
+    FOREIGN KEY (filial_id) REFERENCES filiais (id) ON DELETE RESTRICT,
+    FOREIGN KEY (criado_por) REFERENCES users (id) ON DELETE SET NULL
 );
 -- ---------- 7. CONTAS A RECEBER (FINANCEIRO) -------------------------
 CREATE TABLE contas (
@@ -156,7 +164,14 @@ CREATE TABLE pagamentos (
     -- 'pendente', 'aprovado', 'recusado', 'cancelado'
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (matricula_id) REFERENCES matriculas (id) ON DELETE CASCADE
+    conta_id INT DEFAULT NULL,
+    recebido_por INT DEFAULT NULL,
+    confirmado_em DATETIME DEFAULT NULL,
+    referencia VARCHAR(100) DEFAULT NULL,
+    FOREIGN KEY (matricula_id) REFERENCES matriculas (id) ON DELETE CASCADE,
+    FOREIGN KEY (conta_id) REFERENCES contas (id) ON DELETE SET NULL,
+    FOREIGN KEY (recebido_por) REFERENCES users (id) ON DELETE SET NULL,
+    UNIQUE KEY uq_pagamentos_conta (conta_id)
 );
 -- ---------- 8. CRM / LEADS ---------------------------------------------
 CREATE TABLE leads (
@@ -170,6 +185,10 @@ CREATE TABLE leads (
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (filial_id) REFERENCES filiais (id) ON DELETE CASCADE
 );
+
+ALTER TABLE matriculas
+ADD CONSTRAINT fk_matriculas_lead FOREIGN KEY (lead_id) REFERENCES leads (id) ON DELETE SET NULL,
+ADD CONSTRAINT uq_matriculas_lead UNIQUE (lead_id);
 -- ---------- 9. FLUXO DE CAIXA (CUSTOS) ---------------------------------
 CREATE TABLE custos (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -427,29 +446,6 @@ CREATE TABLE portfolio_feedbacks (
     FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE
 );
 -- ---------- ÍNDICES DE PERFORMANCE -----------------------------------
-ALTER TABLE matriculas
-ADD COLUMN origem VARCHAR(20) NULL,
-    ADD COLUMN status_matricula VARCHAR(20) NULL,
-    ADD COLUMN criado_em DATETIME NULL,
-    ADD COLUMN filial_id INT NULL,
-    ADD COLUMN criado_por INT NULL,
-    ADD COLUMN lead_id INT NULL,
-    ADD CONSTRAINT fk_matriculas_filial FOREIGN KEY (filial_id) REFERENCES filiais(id) ON DELETE RESTRICT,
-    ADD CONSTRAINT fk_matriculas_usuario FOREIGN KEY (criado_por) REFERENCES users(id) ON DELETE
-SET NULL,
-    ADD CONSTRAINT fk_matriculas_lead FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE
-SET NULL,
-    ADD CONSTRAINT uq_matriculas_lead UNIQUE (lead_id);
-ALTER TABLE pagamentos
-ADD COLUMN conta_id INT NULL,
-    ADD COLUMN recebido_por INT NULL,
-    ADD COLUMN confirmado_em DATETIME NULL,
-    ADD COLUMN referencia VARCHAR(100) NULL,
-    ADD CONSTRAINT fk_pagamentos_conta FOREIGN KEY (conta_id) REFERENCES contas(id) ON DELETE
-SET NULL,
-    ADD CONSTRAINT fk_pagamentos_usuario FOREIGN KEY (recebido_por) REFERENCES users(id) ON DELETE
-SET NULL,
-    ADD CONSTRAINT uq_pagamentos_conta UNIQUE (conta_id);
 
 CREATE TABLE caixas_fisicos (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -472,14 +468,15 @@ CREATE TABLE caixas_fisicos (
         END
     ) STORED,
     CONSTRAINT uq_caixa_aberto_filial UNIQUE (filial_aberta),
-    CONSTRAINT fk_caixa_filial FOREIGN KEY (filial_id) REFERENCES filiais(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_caixa_aberto_por FOREIGN KEY (aberto_por) REFERENCES users(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_caixa_fechado_por FOREIGN KEY (fechado_por) REFERENCES users(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_caixa_conferido_por FOREIGN KEY (conferido_por) REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_caixa_filial FOREIGN KEY (filial_id) REFERENCES filiais (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_caixa_aberto_por FOREIGN KEY (aberto_por) REFERENCES users (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_caixa_fechado_por FOREIGN KEY (fechado_por) REFERENCES users (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_caixa_conferido_por FOREIGN KEY (conferido_por) REFERENCES users (id) ON DELETE RESTRICT,
     CONSTRAINT chk_caixa_saldo_inicial CHECK (saldo_inicial >= 0),
     CONSTRAINT chk_caixa_saldo_contado CHECK (saldo_contado >= 0),
     INDEX idx_caixa_filial_data (filial_id, aberto_em)
 ) ENGINE = InnoDB;
+
 CREATE TABLE caixa_movimentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     caixa_id INT NOT NULL,
@@ -490,9 +487,9 @@ CREATE TABLE caixa_movimentos (
     descricao VARCHAR(255) NOT NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_caixa_movimento_conta UNIQUE (conta_id),
-    CONSTRAINT fk_movimento_caixa FOREIGN KEY (caixa_id) REFERENCES caixas_fisicos(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_movimento_conta FOREIGN KEY (conta_id) REFERENCES contas(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_movimento_usuario FOREIGN KEY (usuario_id) REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_movimento_caixa FOREIGN KEY (caixa_id) REFERENCES caixas_fisicos (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_movimento_conta FOREIGN KEY (conta_id) REFERENCES contas (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_movimento_usuario FOREIGN KEY (usuario_id) REFERENCES users (id) ON DELETE RESTRICT,
     CONSTRAINT chk_movimento_valor CHECK (valor > 0),
     CONSTRAINT chk_movimento_tipo CHECK (
         (
