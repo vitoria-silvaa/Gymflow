@@ -149,7 +149,7 @@ try {
 
     if (
         $operacao !== 'listar_contas' ||
-        $roleFinanceiro !== 'Admin' ||
+        !in_array($roleFinanceiro, ['Admin', 'Financeiro'], true) ||
         $company_id <= 0 ||
         $usuario_id <= 0
     ) {
@@ -162,8 +162,8 @@ try {
          FROM users
          WHERE id = ?
            AND company_id = ?
-           AND role = 'Admin'",
-        [$usuario_id, $company_id]
+           AND role = ?",
+        [$usuario_id, $company_id, $roleFinanceiro]
     )->fetchColumn();
 
     if (!$autorizado) {
@@ -171,12 +171,30 @@ try {
         return;
     }
 
+    $escopoFilial = '';
+    $paramsFiliais = [$company_id];
+
+    if ($roleFinanceiro === 'Financeiro') {
+
+        $escopoFilial = "
+            AND EXISTS (
+                SELECT 1
+                FROM user_filiais uf
+                WHERE uf.filial_id = f.id
+                  AND uf.user_id = ?
+            )
+        ";
+
+        $paramsFiliais[] = $usuario_id;
+    }
+
     $filiais = $executarFinanceiro(
-        'SELECT id, nome
-         FROM filiais
-         WHERE company_id = ?
-         ORDER BY nome',
-        [$company_id]
+        "SELECT f.id, f.nome
+         FROM filiais f
+         WHERE f.company_id = ?
+         $escopoFilial
+         ORDER BY f.nome",
+        $paramsFiliais
     )->fetchAll(PDO::FETCH_ASSOC);
 
     if (!($filtroValido ?? true)) {
@@ -318,6 +336,11 @@ try {
     ";
 
     $params = [$company_id];
+
+    if ($roleFinanceiro === 'Financeiro') {
+        $sql .= $escopoFilial;
+        $params[] = $usuario_id;
+    }
 
     // Aplicar exclusivamente o filtro selecionado.
 

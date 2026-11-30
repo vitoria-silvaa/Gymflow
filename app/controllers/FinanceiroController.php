@@ -6,7 +6,7 @@ ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../../config/sessao.php';
 
-verificarRole(['Admin']);
+verificarRole(['Admin', 'Financeiro']);
 
 $acao = $_GET['acao'] ?? 'listar';
 

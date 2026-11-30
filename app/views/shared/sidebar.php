@@ -10,7 +10,7 @@ $companyId = (int) ($_SESSION['company_id'] ?? 0);
 
 if (in_array(
     $role,
-    ['Aluno', 'Professor', 'Recepcao'],
+    ['Aluno', 'Professor', 'Recepcao', 'Financeiro'],
     true
 )) {
 
@@ -77,7 +77,7 @@ if ($role === 'Aluno') {
 
 } elseif (in_array(
     $role,
-    ['Admin', 'Recepcao', 'Professor'],
+    ['Admin', 'Recepcao', 'Professor', 'Financeiro'],
     true
 )) {
 
@@ -135,6 +135,21 @@ if ($role === 'Aluno') {
         );
 
         $adicionarMenu('Minha marca', 'tag', 'MinhaMarcaController.php');
+    }
+
+    if ($role === 'Financeiro') {
+
+        $adicionarMenu(
+            'Financeiro',
+            'credit-card',
+            'FinanceiroController.php'
+        );
+
+        $adicionarMenu(
+            'Fluxo de caixa',
+            'chart-no-axes-column-increasing',
+            'FluxoCaixaController.php'
+        );
     }
 
     if (in_array($role, ['Admin', 'Professor'], true)) {

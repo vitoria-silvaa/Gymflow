@@ -1,9 +1,9 @@
 <?php
 // app/controllers/FuncionarioController.php
 
-
 require_once __DIR__ . '/../../config/sessao.php';
 require_once __DIR__ . '/../helpers/validacao.php';
+
 verificarRole(['Admin']);
 require_once __DIR__ . '/../helpers/validacao-cadastros.php';
 $csrfCadastro = gymflowCsrfCadastro('funcionarios');
@@ -12,28 +12,34 @@ $baseUrl = BASE_URL . '/app/controllers/FuncionarioController.php';
 $acao = $_GET['acao'] ?? 'listar';
 
 /* 1. LISTAR FUNCIONÁRIOS */
+
 if ($acao === 'listar') {
+
     $nome_busca = trim($_GET['nome_busca'] ?? '');
     $role_busca = trim($_GET['role_busca'] ?? '');
 
     $operacao = 'listar';
-    require __DIR__ . '/../models/Funcionario.php';
 
+    require __DIR__ . '/../models/Funcionario.php';
     require __DIR__ . '/../views/funcionarios/index.php';
 }
 
-/* 2. CADASTRAR FUNCIONÁRIO */ elseif ($acao === 'cadastrar') {
+/* 2. CADASTRAR FUNCIONÁRIO */
+
+elseif ($acao === 'cadastrar') {
+
     $erro = '';
     $dados = [];
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+
         $dados = [
-            'nome'      => trim($_POST['nome'] ?? ''),
-            'email'     => trim($_POST['email'] ?? ''),
-            'telefone'  => trim($_POST['telefone'] ?? ''),
-            'endereco'  => trim($_POST['endereco'] ?? ''),
-            'senha'     => $_POST['senha'] ?? '',
-            'role'      => $_POST['role'] ?? '',
+            'nome' => trim($_POST['nome'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+            'telefone' => trim($_POST['telefone'] ?? ''),
+            'endereco' => trim($_POST['endereco'] ?? ''),
+            'senha' => $_POST['senha'] ?? '',
+            'role' => $_POST['role'] ?? '',
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
@@ -42,33 +48,40 @@ if ($acao === 'listar') {
             require __DIR__ . '/../models/Funcionario.php';
 
             if (empty($erroModel)) {
+
                 header("Location: $baseUrl?acao=listar");
                 exit;
             }
+
             $erro = $erroModel;
         }
     }
 
-    // Busca filiais ativas para preencher o select
     $statusFiltro = 'Ativa';
     $operacao = 'listar';
-    require __DIR__ . '/../models/Filial.php';
 
+    require __DIR__ . '/../models/Filial.php';
     require __DIR__ . '/../views/funcionarios/cadastrar.php';
 }
 
-/* 3. EDITAR FUNCIONÁRIO */ elseif ($acao === 'editar') {
+/* 3. EDITAR FUNCIONÁRIO */
+
+elseif ($acao === 'editar') {
+
     $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 
     if ($id <= 0) {
+
         header("Location: $baseUrl?acao=listar");
         exit;
     }
 
     $operacao = 'buscar';
+
     require __DIR__ . '/../models/Funcionario.php';
 
     if (!$funcionario) {
+
         header("Location: $baseUrl?acao=listar");
         exit;
     }
@@ -76,58 +89,69 @@ if ($acao === 'listar') {
     $erro = '';
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+
         $dados = [
-            'nome'      => trim($_POST['nome'] ?? ''),
-            'email'     => trim($_POST['email'] ?? ''),
-            'telefone'  => trim($_POST['telefone'] ?? ''),
-            'endereco'  => trim($_POST['endereco'] ?? ''),
-            'senha'     => $_POST['senha'] ?? '',
-            'role'      => $_POST['role'] ?? '',
+            'nome' => trim($_POST['nome'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+            'telefone' => trim($_POST['telefone'] ?? ''),
+            'endereco' => trim($_POST['endereco'] ?? ''),
+            'senha' => $_POST['senha'] ?? '',
+            'role' => $_POST['role'] ?? '',
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
         if (($erro = gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', true)) === null) {
             $operacao = 'atualizar';
+
             require __DIR__ . '/../models/Funcionario.php';
 
             if (empty($erroModel)) {
+
                 header("Location: $baseUrl?acao=visualizar&id=$id");
                 exit;
             }
+
             $erro = $erroModel;
         }
     }
 
-    // Recarrega dados atualizados do funcionário
     $operacao = 'buscar';
+
     require __DIR__ . '/../models/Funcionario.php';
 
-    // Busca filiais ativas para o select
     $statusFiltro = 'Ativa';
     $operacao = 'listar';
-    require __DIR__ . '/../models/Filial.php';
 
+    require __DIR__ . '/../models/Filial.php';
     require __DIR__ . '/../views/funcionarios/editar.php';
 }
 
-/* 4. VISUALIZAR FUNCIONÁRIO */ elseif ($acao === 'visualizar') {
+/* 4. VISUALIZAR FUNCIONÁRIO */
+
+elseif ($acao === 'visualizar') {
+
     $id = (int) ($_GET['id'] ?? 0);
 
     if ($id <= 0) {
+
         header("Location: $baseUrl?acao=listar");
         exit;
     }
 
     $operacao = 'buscar';
+
     require __DIR__ . '/../models/Funcionario.php';
 
     if (!$funcionario) {
+
         header("Location: $baseUrl?acao=listar");
         exit;
     }
 
     require __DIR__ . '/../views/funcionarios/visualizar.php';
+
 } else {
+
     header("Location: $baseUrl?acao=listar");
     exit;
 }

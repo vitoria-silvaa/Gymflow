@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/../../config/sessao.php';
 
-verificarRole(['Admin']);
+verificarRole(['Admin', 'Financeiro']);
 
 $acao = $_GET['acao'] ?? 'listar';
 

@@ -166,6 +166,14 @@ include __DIR__ . '/../shared/sidebar.php';
                         Recepção
 
                     </option>
+<option
+                        value="Financeiro"
+                        <?= ($role_busca ?? '') === 'Financeiro'
+                            ? 'selected' : '' ?>>
+
+                        Financeiro
+
+                    </option>
 
                 </select>
 

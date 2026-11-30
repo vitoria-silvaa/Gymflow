@@ -68,7 +68,8 @@ if (!function_exists('validarCargoFuncionario')) {
         $cargosPermitidos = [
             'Admin',
             'Professor',
-            'Recepcao'
+            'Recepcao',
+            'Financeiro'
         ];
 
         if (!in_array($cargo, $cargosPermitidos, true)) {
