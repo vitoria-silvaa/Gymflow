@@ -3,7 +3,7 @@
 
 if (
     !isset($contas, $baseUrl) ||
-    ($_SESSION['usuario_role'] ?? '') !== 'Admin'
+    !in_array($_SESSION['usuario_role'] ?? '', ['Admin', 'Financeiro'], true)
 ) {
     http_response_code(403);
     exit;

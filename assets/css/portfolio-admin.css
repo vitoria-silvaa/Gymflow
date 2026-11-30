@@ -658,3 +658,52 @@
         padding: 16px 12px;
     }
 }
+
+/* Configuracao do plano em destaque */
+
+.portfolio-admin-page .portfolio-destaque-config {
+    margin: 16px 0 24px;
+    padding: 18px;
+    background: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: 8px;
+}
+
+.portfolio-admin-page .portfolio-destaque-config p {
+    margin: 6px 0 12px;
+    color: var(--ui-texto-suave);
+    font-size: 13px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles select {
+    flex: 1;
+    min-width: 180px;
+    min-height: 40px;
+    background: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: 6px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles button {
+    width: auto;
+    white-space: nowrap;
+}
+
+.portfolio-admin-page .portfolio-destaque-config .portfolio-destaque-sucesso {
+    color: var(--cor-sucesso);
+    margin-top: 12px;
+}
+
+.portfolio-admin-page .portfolio-destaque-config .portfolio-destaque-erro {
+    color: var(--cor-perigo);
+    margin-top: 12px;
+}

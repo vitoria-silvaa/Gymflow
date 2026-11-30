@@ -56,6 +56,89 @@ $urlController = BASE_URL .
 // SALVAR ALTERAÇÕES
 // ========================================
 
+if ($acao === 'salvar_destaque') {
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit;
+    }
+
+    $token = $_POST['destaque_token'] ?? '';
+
+    if (
+        !is_string($token) ||
+        empty($_SESSION['portfolio_destaque_token']) ||
+        !hash_equals(
+            $_SESSION['portfolio_destaque_token'],
+            $token
+        )
+    ) {
+        http_response_code(403);
+        exit('Solicitacao invalida.');
+    }
+
+    require_once __DIR__ . '/../models/PortfolioDestaque.php';
+
+    $planoId = filter_var(
+        $_POST['plano_destaque'] ?? null,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 0]]
+    );
+
+    $statusDestaque = 'erro';
+
+    try {
+
+        if ($planoId === false) {
+            throw new RuntimeException('Plano invalido.');
+        }
+
+        // Consulta os planos da empresa sem alterar o banco.
+
+        $operacao = 'buscar_admin';
+
+        require __DIR__ . '/../models/Portfolio.php';
+
+        if (!empty($erroModel)) {
+            throw new RuntimeException($erroModel);
+        }
+
+        $idsPermitidos = array_map(
+            'intval',
+            array_column($planos ?? [], 'id')
+        );
+
+        if (
+            $planoId !== 0 &&
+            !in_array($planoId, $idsPermitidos, true)
+        ) {
+            throw new RuntimeException(
+                'Plano nao pertence a esta academia.'
+            );
+        }
+
+        portfolioSalvarDestaque(
+            (int) $company_id,
+            $planoId
+        );
+
+        $statusDestaque = 'sucesso';
+
+    } catch (Throwable $e) {
+
+        error_log(
+            '[GymFlow][Destaque] ' . $e->getMessage()
+        );
+    }
+
+    header(
+        'Location: ' . $urlController .
+        '?destaque=' . $statusDestaque
+    );
+
+    exit;
+}
+
 if ($acao === 'salvar') {
 
     // Impede salvar utilizando GET.

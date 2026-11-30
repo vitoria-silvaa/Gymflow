@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/../../config/sessao.php';
 
-verificarRole(['Admin']);
+verificarRole(['Admin', 'Financeiro']);
 
 $acao = $_GET['acao'] ?? 'listar';
 
@@ -194,6 +194,11 @@ if ($acao === 'lancar') {
 
 // Confirmar lançamento
 if ($acao === 'confirmar_lancamento') {
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        exit('Metodo nao permitido.');
+    }
 
     $descricao = trim($_POST['descricao'] ?? '');
     $categoria = trim($_POST['categoria'] ?? '');

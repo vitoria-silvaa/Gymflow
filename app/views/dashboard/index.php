@@ -21,6 +21,9 @@ $h = static fn($valor) => htmlspecialchars(
 
 $subtitulo = match ($role) {
 
+    'Financeiro' =>
+        'Acompanhe os indicadores financeiros das suas unidades.',
+
     'Admin' =>
         'Acompanhe o desempenho da sua rede.',
 
@@ -222,6 +225,8 @@ include __DIR__ . '/../shared/sidebar.php';
 
     </section>
 
+    <?php if ($role !== 'Financeiro'): ?>
+
     <section class="dashboard-grafico-card">
 
         <div class="dashboard-grafico-topo">
@@ -294,6 +299,8 @@ include __DIR__ . '/../shared/sidebar.php';
         </p>
 
     </section>
+
+<?php endif; ?>
 
 </main>
 

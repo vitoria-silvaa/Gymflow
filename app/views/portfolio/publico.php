@@ -242,11 +242,25 @@ include __DIR__ . '/../shared/portfolio_header.php';
 
             <div class="planos-grid">
 
-                <?php foreach ($planos as $plano): ?>
+                <?php
+    require_once __DIR__ . '/../../models/PortfolioDestaque.php';
 
-                    <article class="plano-card">
+    $planoDestaquePublico = portfolioLerDestaque(
+        (int) $company_id
+    );
+?>
 
-                        <?php if (($plano['id'] ?? 0) == ($planos[1]['id'] ?? 0)): ?>
+<?php foreach ($planos as $plano): ?>
+
+                    <?php
+    $ehDestaque =
+        $planoDestaquePublico > 0 &&
+        $planoDestaquePublico === (int) ($plano['id'] ?? 0);
+?>
+
+<article class="plano-card<?= $ehDestaque ? ' plano-card-destaque' : '' ?>">
+
+                        <?php if ($ehDestaque): ?>
 
                             <span class="plano-destaque">
                                 Mais escolhido

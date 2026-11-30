@@ -4,7 +4,55 @@
 require_once __DIR__ . '/Database.php';
 
 $operacao = $operacao ?? '';
-$company_id = $_SESSION['company_id'] ?? 0;
+$company_id = (int) ($_SESSION['company_id'] ?? 0);
+$usuarioFluxo = (int) ($_SESSION['usuario_id'] ?? 0);
+$roleFluxo = $_SESSION['usuario_role'] ?? '';
+
+if (
+    $company_id <= 0 ||
+    $usuarioFluxo <= 0 ||
+    !in_array($roleFluxo, ['Admin', 'Financeiro'], true)
+) {
+    http_response_code(403);
+    exit('Acesso nao autorizado.');
+}
+
+$stmtPermissao = $pdo->prepare("
+    SELECT id
+    FROM users
+    WHERE id = ?
+      AND company_id = ?
+      AND role = ?
+    LIMIT 1
+");
+
+$stmtPermissao->execute([
+    $usuarioFluxo,
+    $company_id,
+    $roleFluxo
+]);
+
+if (!$stmtPermissao->fetchColumn()) {
+    http_response_code(403);
+    exit('Acesso nao autorizado.');
+}
+
+$escopoFilialFluxo = '';
+$paramsEscopoFluxo = [];
+
+if ($roleFluxo === 'Financeiro') {
+
+    $escopoFilialFluxo = "
+        AND EXISTS (
+            SELECT 1
+            FROM user_filiais uf
+            WHERE uf.filial_id = f.id
+              AND uf.user_id = ?
+        )
+    ";
+
+    $paramsEscopoFluxo[] = $usuarioFluxo;
+}
 
 
 // ==========================================
@@ -18,19 +66,39 @@ if ($operacao === 'listar_fluxo') {
     $fimConsulta = $fimConsulta ?? null;
 
     // Filtros financeiros
+    $joinReceitas = '';
     $filtroReceitas = '';
-    $filtroCustos = '';
+    $filtroCustos = $escopoFilialFluxo;
+
+    if ($roleFluxo === 'Financeiro') {
+
+        $joinReceitas = "
+            INNER JOIN matriculas m
+                ON m.id = c.matricula_id
+                AND m.aluno_id = a.id
+
+            INNER JOIN filiais fm
+                ON fm.id = COALESCE(m.filial_id, a.filial_id)
+                AND fm.company_id = f.company_id
+        ";
+
+        $filtroReceitas = str_replace(
+            ' = f.id',
+            ' = fm.id',
+            $escopoFilialFluxo
+        );
+    }
 
     // Parâmetros das consultas
-    $parametrosReceitas = [$company_id];
-    $parametrosCustos = [$company_id];
+    $parametrosReceitas = array_merge([$company_id], $paramsEscopoFluxo);
+    $parametrosCustos = array_merge([$company_id], $paramsEscopoFluxo);
 
 
     // Aplica o filtro quando existe um intervalo definido
     if ($inicioConsulta !== null && $fimConsulta !== null) {
 
         // Receitas: considera a data efetiva do pagamento
-        $filtroReceitas = "
+        $filtroReceitas .= "
             AND c.pago_em >= ?
             AND c.pago_em < ?
         ";
@@ -40,7 +108,7 @@ if ($operacao === 'listar_fluxo') {
 
 
         // Custos: considera a data da despesa
-        $filtroCustos = "
+        $filtroCustos .= "
             AND cu.data >= ?
             AND cu.data < ?
         ";
@@ -67,6 +135,7 @@ if ($operacao === 'listar_fluxo') {
         INNER JOIN filiais f
             ON f.id = a.filial_id
 
+        $joinReceitas
         WHERE c.status = 'Pago'
             AND f.company_id = ?
 
@@ -165,17 +234,21 @@ elseif ($operacao === 'criar_custo') {
     if ($filial_id_custo <= 0) {
 
         $stmtF = $pdo->prepare("
-            SELECT id
+            SELECT f.id
 
-            FROM filiais
+            FROM filiais f
 
-            WHERE company_id = ?
-                AND ativo = 1
+            WHERE f.company_id = ?
+                AND f.ativo = 1
+
+            $escopoFilialFluxo
+
+            ORDER BY f.id
 
             LIMIT 1
         ");
 
-        $stmtF->execute([$company_id]);
+        $stmtF->execute(array_merge([$company_id], $paramsEscopoFluxo));
 
         $filial_id_custo = (int) ($stmtF->fetchColumn() ?: 0);
     }
@@ -192,17 +265,21 @@ elseif ($operacao === 'criar_custo') {
 
         // Confirma que a filial pertence à empresa logada
         $stmtF = $pdo->prepare("
-            SELECT id
-            FROM filiais
-            WHERE id = ?
-                AND company_id = ?
+            SELECT f.id
+            FROM filiais f
+            WHERE f.id = ?
+                AND f.company_id = ?
+                AND f.ativo = 1
+
+            $escopoFilialFluxo
+
             LIMIT 1
         ");
 
-        $stmtF->execute([
-            $filial_id_custo,
-            $company_id
-        ]);
+        $stmtF->execute(array_merge(
+            [$filial_id_custo, $company_id],
+            $paramsEscopoFluxo
+        ));
 
         if ($stmtF->fetchColumn()) {
 

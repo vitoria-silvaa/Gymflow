@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/../../config/sessao.php';
 
-verificarRole(['Admin', 'Professor', 'Recepcao']);
+verificarRole(['Admin', 'Professor', 'Recepcao', 'Financeiro']);
 
 $role_logado = $_SESSION['usuario_role'];
 $id_logado = (int) $_SESSION['usuario_id'];
@@ -172,7 +172,7 @@ try {
 
 $cards = [];
 
-if ($role_logado === 'Admin') {
+if (in_array($role_logado, ['Admin', 'Financeiro'], true)) {
 
     $taxaInadimplencia = $totalContasVencidas > 0
         ? round(
@@ -254,6 +254,13 @@ if ($role_logado === 'Admin') {
     ];
 }
 
+if ($role_logado === 'Financeiro') {
+
+    $cards = array_slice($cards, 2);
+
+    $novosAlunosPorPeriodo = [];
+}
+
 // Preparar gráfico.
 
 $mapaGrafico = [];
@@ -320,7 +327,7 @@ if ($agrupamentoGrafico === 'dia') {
 
 $totalNovosPeriodo = array_sum($valoresGrafico);
 
-$exibirFinanceiro = $role_logado === 'Admin';
+$exibirFinanceiro = in_array($role_logado, ['Admin', 'Financeiro'], true);
 
 $tituloPagina = 'Dashboard';
 

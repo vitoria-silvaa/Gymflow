@@ -18,7 +18,7 @@ if (
     $id_logado <= 0 ||
     !in_array(
         $role_logado,
-        ['Admin', 'Professor', 'Recepcao'],
+        ['Admin', 'Professor', 'Recepcao', 'Financeiro'],
         true
     )
 ) {
@@ -70,7 +70,7 @@ $parametros = [
     ':company_id' => $company_id
 ];
 
-if ($role_logado === 'Recepcao') {
+if (in_array($role_logado, ['Recepcao', 'Financeiro'], true)) {
 
     $filtro .= "
         AND EXISTS (
@@ -140,7 +140,7 @@ if (in_array(
         ]
     );
 
-    if ($role_logado === 'Recepcao') {
+    if (in_array($role_logado, ['Recepcao', 'Financeiro'], true)) {
 
         $filtroMatriculas .= "
             AND EXISTS (
@@ -199,7 +199,7 @@ $receitaEsperada = 0.0;
 $contasVencidasNaoPagas = 0;
 $totalContasVencidas = 0;
 
-if ($role_logado === 'Admin') {
+if (in_array($role_logado, ['Admin', 'Financeiro'], true)) {
 
     $escopoFinanceiro = "
         FROM contas c
@@ -243,6 +243,21 @@ if ($role_logado === 'Admin') {
         ':inicio' => $inicioConsulta,
         ':fim' => $fimConsulta
     ];
+
+    if ($role_logado === 'Financeiro') {
+
+        $escopoFinanceiro .= "
+            AND EXISTS (
+                SELECT 1
+                FROM user_filiais uf
+                WHERE uf.filial_id = fm.id
+                  AND uf.user_id = :usuario_financeiro
+            )
+        ";
+
+        $parametrosFinanceiro[':usuario_financeiro'] =
+            $id_logado;
+    }
 
     // Receita prevista no período selecionado.
 

@@ -51,6 +51,7 @@ include __DIR__ . '/../shared/sidebar.php';
                         <option value="Admin" <?= ($_POST['role'] ?? $funcionario['role']) === 'Admin' ? 'selected' : '' ?>>Administrador</option>
                         <option value="Professor" <?= ($_POST['role'] ?? $funcionario['role']) === 'Professor' ? 'selected' : '' ?>>Instrutor / Professor</option>
                         <option value="Recepcao" <?= ($_POST['role'] ?? $funcionario['role']) === 'Recepcao' ? 'selected' : '' ?>>Recepção</option>
+<option value="Financeiro" <?= ($_POST['role'] ?? $funcionario['role']) === 'Financeiro' ? 'selected' : '' ?>>Financeiro</option>
                     </select>
                 </div>
             </div>

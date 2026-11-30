@@ -8,6 +8,25 @@
     $slides = $slides ?? [];
     $modalidades = $modalidades ?? [];
     $planos = $planos ?? [];
+
+    require_once __DIR__ . '/../../models/PortfolioDestaque.php';
+
+    $planoDestaqueAtual = portfolioLerDestaque(
+        (int) $_SESSION['company_id']
+    );
+
+    if (!in_array(
+        $planoDestaqueAtual,
+        array_map('intval', array_column($planos, 'id')),
+        true
+    )) {
+        $planoDestaqueAtual = 0;
+    }
+
+    if (empty($_SESSION['portfolio_destaque_token'])) {
+        $_SESSION['portfolio_destaque_token'] =
+            bin2hex(random_bytes(32));
+    }
     $filiais = $filiais ?? [];
 
     $tituloPagina = "Site / Portfólio";
@@ -17,7 +36,20 @@
 
    <?php include __DIR__ . '/../shared/sidebar.php'; ?>
 
-   <main class="portfolio-admin-page">
+   <form
+    id="portfolioDestaqueForm"
+    method="POST"
+    action="<?= BASE_URL ?>/app/controllers/PortfolioController.php?acao=salvar_destaque"
+    hidden>
+
+    <input
+        type="hidden"
+        name="destaque_token"
+        value="<?= htmlspecialchars($_SESSION['portfolio_destaque_token']) ?>">
+
+</form>
+
+<main class="portfolio-admin-page">
        <form class="portfolio-admin-form"
            method="POST"
            action="<?= BASE_URL ?>/app/controllers/PortfolioController.php?acao=salvar"
@@ -498,7 +530,73 @@
                            <h2>Planos comerciais</h2>
                            <button class="portfolio-admin-add" type="button" onclick="adicionarItem('planos')">+ Adicionar</button>
                        </header>
-                       <div class="portfolio-admin-items" id="container-planos">
+                       <div class="portfolio-destaque-config">
+
+    <label for="plano_destaque">
+        Plano em destaque
+    </label>
+
+    <p>
+        Escolha qual plano receber&aacute; o destaque
+        "Mais escolhido" no site p&uacute;blico.
+    </p>
+
+    <div class="portfolio-destaque-controles">
+
+        <select
+            id="plano_destaque"
+            name="plano_destaque"
+            form="portfolioDestaqueForm">
+
+            <option
+                value="0"
+                <?= $planoDestaqueAtual === 0 ? 'selected' : '' ?>>
+                Nenhum plano em destaque
+            </option>
+
+            <?php foreach ($planos as $opcao): ?>
+
+                <option
+                    value="<?= (int) $opcao['id'] ?>"
+                    <?= $planoDestaqueAtual === (int) $opcao['id']
+                        ? 'selected' : '' ?>>
+
+                    <?= htmlspecialchars($opcao['nome'] ?? '') ?>
+
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <button
+            type="submit"
+            form="portfolioDestaqueForm"
+            class="portfolio-admin-save">
+
+            Salvar destaque
+
+        </button>
+
+    </div>
+
+    <?php if (($_GET['destaque'] ?? '') === 'sucesso'): ?>
+
+        <p role="status" class="portfolio-destaque-sucesso">
+            Destaque atualizado com sucesso.
+        </p>
+
+    <?php elseif (($_GET['destaque'] ?? '') === 'erro'): ?>
+
+        <p role="alert" class="portfolio-destaque-erro">
+            N&atilde;o foi poss&iacute;vel salvar o destaque.
+        </p>
+
+    <?php endif; ?>
+
+</div>
+
+<div class="portfolio-admin-items" id="container-planos">
                            <?php foreach ($planos as $plano): ?>
                                <fieldset class="portfolio-admin-item" id="plano_<?= htmlspecialchars((string)($plano['id'] ?? '')) ?>">
                                    <div><button class="portfolio-admin-remove" type="button" onclick="removerItem('plano_<?= htmlspecialchars((string)($plano['id'] ?? '')) ?>', 'planos', <?= (int)($plano['id'] ?? 0) ?>)">X Remover</button></div>
@@ -646,6 +744,15 @@
        });
 
        if (abasPortfolio.length) ativarAbaPortfolio(abasPortfolio[0]);
+
+       if (new URLSearchParams(location.search).has('destaque')) {
+
+           const abaPlanos = Array.from(abasPortfolio).find(
+               aba => aba.dataset.target === 'tab-planos'
+           );
+
+           if (abaPlanos) ativarAbaPortfolio(abaPlanos);
+       }
 
        // Se existir um campo obrigatório inválido em aba oculta,
        // abre a aba correspondente para o navegador mostrar o erro.
