@@ -1,4 +1,3 @@
-
 <?php
 // app/views/login/redefinir_senha.php
 

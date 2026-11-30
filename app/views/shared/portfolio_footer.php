@@ -1,4 +1,3 @@
-
 <?php
 // app/views/shared/portfolio_footer.php
 

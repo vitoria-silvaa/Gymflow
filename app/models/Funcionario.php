@@ -1,4 +1,3 @@
-
 <?php
 // app/models/Funcionario.php
 

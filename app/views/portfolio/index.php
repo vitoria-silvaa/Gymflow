@@ -1,4 +1,4 @@
-   <?php
+<?php
     if (!isset($tituloPagina)) {
         header("Location: " . BASE_URL . "/app/controllers/PortfolioController.php");
         exit;

@@ -1,10 +1,7 @@
-
 <?php
 // config/sessao.php
 
-if (!defined('BASE_URL')) {
-    define('BASE_URL', '/Gymflow');
-}
+require_once __DIR__ . '/ambiente.php';
 
 // =====================================================
 // 1. CONFIGURAÇÕES DE SEGURANÇA DA SESSÃO

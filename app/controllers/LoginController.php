@@ -1,4 +1,3 @@
-
 <?php
 // app/controllers/LoginController.php
 
@@ -76,6 +75,33 @@ if ($acao === 'login') {
 
             $operacao = 'buscar_por_email';
             require __DIR__ . '/../models/Funcionario.php';
+
+            // DIAGNOSTICO TEMPORARIO DE HOSPEDAGEM
+            error_log(
+                '[GymFlow][LoginDiag] ' .
+                json_encode([
+                    'banco' => $pdo->query(
+                        'SELECT DATABASE()'
+                    )->fetchColumn(),
+
+                    'email_esperado' => (
+                        $email === 'gymflow.suporte@gmail.com'
+                    ),
+
+                    'usuario_encontrado' => !empty($usuario),
+
+                    'senha_recebida' => !empty($senha),
+
+                    'senha_confere' => (
+                        !empty($usuario) &&
+                        password_verify(
+                            $senha,
+                            $usuario['password']
+                        )
+                    )
+                ])
+            );
+
 
             if (
                 !empty($usuario) &&
