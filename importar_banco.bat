@@ -1,80 +1,104 @@
+
 @echo off
+setlocal
 chcp 65001 >nul
-echo ========================================
-echo   GymFlow - Importacao do Banco de Dados
-echo ========================================
+title GymFlow - Instalador do Banco de Dados
+
+set "LARAGON=C:\laragon"
+set "MYSQL="
+set "DB=gymcore_db"
+set "SQL=%~dp0database\banco.sql"
+set "TEMP_CHECK=%TEMP%\gymflow-%RANDOM%-%RANDOM%.tmp"
+
+echo ==========================================
+echo    GYMFLOW - INSTALACAO DO BANCO
+echo    Ambiente: Laragon
+echo ==========================================
 echo.
 
-set MYSQL=C:\xampp\mysql\bin\mysql.exe
-set USER=root
-set PASS=
-set DB=gymcore_db
+if exist "%LARAGON%\bin\mysql\" (
+    for /r "%LARAGON%\bin\mysql" %%F in (mysql.exe) do (
+        if exist "%%F" if not defined MYSQL set "MYSQL=%%F"
+    )
+)
 
-if not exist "%MYSQL%" (
-    echo [ERRO] MySQL nao encontrado em %MYSQL%
-    echo Verifique se o XAMPP esta instalado no caminho padrao.
+if not defined MYSQL (
+    echo [ERRO] MySQL do Laragon nao encontrado.
+    goto erro
+)
+
+echo [OK] MySQL encontrado:
+echo %MYSQL%
+echo.
+
+if not exist "%SQL%" (
+    echo [ERRO] Arquivo banco.sql nao encontrado.
+    goto erro
+)
+
+echo [OK] Arquivo SQL encontrado.
+
+echo Verificando conexao com o MySQL...
+
+"%MYSQL%" --no-defaults -h 127.0.0.1 -P 3306 -u root --password= -e "SELECT 1;" >nul 2>&1
+
+if errorlevel 1 (
+    echo [ERRO] Nao foi possivel conectar ao MySQL.
+    echo Inicie o Laragon pelo botao Start All.
+    goto erro
+)
+
+echo [OK] Conexao estabelecida.
+
+echo Verificando se o banco ja existe...
+
+"%MYSQL%" --no-defaults -h 127.0.0.1 -P 3306 -u root --password= -N -B -e "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='gymcore_db';" > "%TEMP_CHECK%"
+
+if errorlevel 1 goto erro
+
+set "EXISTE="
+set /p EXISTE=<"%TEMP_CHECK%"
+del "%TEMP_CHECK%" 2>nul
+
+if not "%EXISTE%"=="0" (
+    echo.
+    echo [AVISO] O banco pode ja existir.
+    echo Nenhum dado foi alterado.
+    echo A importacao foi interrompida por seguranca.
     pause
     exit /b 1
 )
 
-echo Criando banco de dados "%DB%"...
-"%MYSQL%" -u %USER% -e "CREATE DATABASE IF NOT EXISTS %DB% CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-if errorlevel 1 (
-    echo [ERRO] Falha ao criar o banco de dados.
-    pause
-    exit /b 1
-)
-echo [OK] Banco de dados criado.
 echo.
+echo Importando banco de dados completo...
 
-echo Importando banco.sql...
-"%MYSQL%" -u %USER% %DB% < "%~dp0database\banco.sql"
+"%MYSQL%" --no-defaults -h 127.0.0.1 -P 3306 -u root --password= --default-character-set=utf8mb4 < "%SQL%"
+
 if errorlevel 1 (
-    echo [ERRO] Falha ao importar banco.sql
-    pause
-    exit /b 1
+    echo [ERRO] Falha durante a importacao.
+    goto erro
 )
-echo [OK] banco.sql importado.
-echo.
 
-echo Importando migration_caixa_fisico.sql...
-"%MYSQL%" -u %USER% %DB% < "%~dp0database\migration_caixa_fisico.sql"
-if errorlevel 1 (
-    echo [AVISO] Falha ao importar migration_caixa_fisico.sql (pode ja ter sido aplicada)
-) else (
-    echo [OK] migration_caixa_fisico.sql importado.
-)
 echo.
+echo Conferindo tabelas instaladas...
 
-echo Importando migration_matricula_unificada.sql...
-"%MYSQL%" -u %USER% %DB% < "%~dp0database\migration_matricula_unificada.sql"
-if errorlevel 1 (
-    echo [AVISO] Falha ao importar migration_matricula_unificada.sql (pode ja ter sido aplicada)
-) else (
-    echo [OK] migration_matricula_unificada.sql importado.
-)
+"%MYSQL%" --no-defaults -h 127.0.0.1 -P 3306 -u root --password= -e "SELECT COUNT(*) AS Total_de_tabelas FROM information_schema.TABLES WHERE TABLE_SCHEMA='gymcore_db';"
+
+if errorlevel 1 goto erro
+
 echo.
-
-echo Importando migration_pagamentos.sql...
-"%MYSQL%" -u %USER% %DB% < "%~dp0database\migration_pagamentos.sql"
-if errorlevel 1 (
-    echo [AVISO] Falha ao importar migration_pagamentos.sql (pode ja ter sido aplicada)
-) else (
-    echo [OK] migration_pagamentos.sql importado.
-)
+echo ==========================================
+echo    BANCO IMPORTADO COM SUCESSO!
+echo ==========================================
 echo.
-
-echo Importando seed.sql...
-"%MYSQL%" -u %USER% %DB% < "%~dp0database\seed.sql"
-if errorlevel 1 (
-    echo [AVISO] Falha ao importar seed.sql (dados podem ja existir)
-) else (
-    echo [OK] seed.sql importado.
-)
-echo.
-
-echo ========================================
-echo   Importacao concluida com sucesso!
-echo ========================================
+echo Acesse: http://localhost/Gymflow/
 echo.
 pause
+exit /b 0
+
+:erro
+if exist "%TEMP_CHECK%" del "%TEMP_CHECK%"
+echo.
+echo Instalacao interrompida.
+pause
+exit /b 1

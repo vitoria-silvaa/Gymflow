@@ -10,3 +10,5 @@ config/brevo.local.php
 /config/pagamentos-demo.local.php
 /config/email.local.php
 /config/email.encryption.local.php
+
+/logs/brevo.log

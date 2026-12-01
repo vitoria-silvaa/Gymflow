@@ -1,33 +1,103 @@
-# Gymflow
 
-Sistema web para gerenciamento de academias, desenvolvido como projeto de conclusão do curso Técnico em Desenvolvimento de Sistemas da ETEC.
+# GymFlow
+
+Sistema web de gerenciamento de academias, desenvolvido como Trabalho de Conclusão de Curso de Desenvolvimento de Sistemas da ETEC Jardim Ângela.
 
 ## Funcionalidades
 
-- Cadastro e gerenciamento de alunos
-- Cadastro de filiais
-- Planos e matrículas
-- Controle de pagamentos e contas
-- Login e controle de acesso
-- Dashboard com informações do sistema
+- Gerenciamento de alunos e funcionários.
+- Gestão de filiais, planos e matrículas.
+- Controle financeiro e fluxo de caixa.
+- CRM e gerenciamento de leads.
+- Fichas de treino e exercícios.
+- Portal do aluno.
+- Portfólio institucional personalizável.
+- Personalização administrativa pelo módulo Minha Marca.
+- Controle de acesso por perfil.
+- Arquitetura multiempresa e multifilial.
 
-## Tecnologias utilizadas
+## Tecnologias
 
 - PHP
 - MySQL
-- HTML5 e CSS3
+- HTML5
+- CSS3
 - JavaScript
 - Bootstrap
 - Arquitetura MVC
 - Git e GitHub
 
-## Como executar o projeto
+## Ambiente de instalação
 
-1. Clone este repositório.
-2. Copie a pasta para o diretório `htdocs` do XAMPP.
-3. Inicie o Apache e o MySQL pelo XAMPP.
-4. Importe o arquivo do banco de dados localizado na pasta `database`.
-5. Acesse o projeto pelo navegador:
+- Windows
+- Laragon
+- Apache
+- MySQL
+- PHP
+- Navegador atualizado
 
-```text
-http://localhost/Gymflow
+## Instalação local
+
+1. Instale o Laragon em C:\laragon.
+2. Copie a pasta Gymflow para C:\laragon\www.
+3. Abra o Laragon.
+4. Clique em Start All.
+5. Execute o arquivo importar_banco.bat.
+6. Confira o resultado da instalação do banco.
+7. Acesse http://localhost/Gymflow/.
+
+## Banco de dados
+
+Nome: gymcore_db
+
+Configuração local padrão:
+
+- Servidor: localhost
+- Porta: 3306
+- Usuário: root
+- Senha: vazia
+
+O arquivo database/banco.sql contém a estrutura completa
+do banco de dados e os dados iniciais.
+
+O instalador interrompe a importação caso identifique
+um banco existente, evitando a exclusão acidental de dados.
+
+Não execute novamente o banco.sql, o seed.sql ou as
+migrations sobre uma instalação em funcionamento
+sem realizar um backup e verificar sua necessidade.
+
+## Perfis de acesso
+
+- Administrador
+- Recepção
+- Professor
+- Aluno
+- Visitante
+
+## Serviços externos
+
+Algumas funcionalidades necessitam de conexão com a internet:
+
+- Consulta automática de CEP pelo ViaCEP.
+- Envio de e-mails pela Brevo e SMTP.
+- Recursos externos de mapas e bibliotecas.
+
+As configurações privadas devem ser preparadas
+separadamente e não devem ser publicadas no GitHub.
+
+## Apresentação do TCC
+
+Ambiente principal:
+https://quaiati.com.br/gymflow/
+
+Ambiente de contingência:
+http://localhost/Gymflow/
+
+A instalação local permite continuar a apresentação
+caso a hospedagem esteja indisponível.
+
+## Licença e finalidade
+
+Projeto acadêmico desenvolvido para o Trabalho de
+Conclusão de Curso de Desenvolvimento de Sistemas.
