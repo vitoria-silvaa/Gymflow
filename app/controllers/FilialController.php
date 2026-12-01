@@ -12,6 +12,7 @@ if ($company_id <= 0) {
 }
 
 require_once __DIR__ . '/../helpers/validacao-cadastros.php';
+require_once __DIR__ . '/../helpers/endereco-cadastro.php';
 $csrfCadastro = gymflowCsrfCadastro('filiais');
 
 $baseUrl = BASE_URL . '/app/controllers/FilialController.php';
@@ -36,14 +37,18 @@ if ($acao === 'listar') {
         $dados['nome']        = trim($_POST['nome'] ?? '');
         $dados['cnpj']        = trim($_POST['cnpj'] ?? '');
         $dados['telefone']    = trim($_POST['telefone'] ?? '');
-        $dados['endereco']    = trim($_POST['endereco'] ?? '');
-        $dados['numero']      = trim($_POST['numero'] ?? '');
-        $dados['complemento'] = trim($_POST['complemento'] ?? '');
+        $dados['endereco']    = '';
+        $dados['numero']      = '';
+        $dados['complemento'] = '';
         $dados['email']       = trim($_POST['email'] ?? '');
         $dados['responsavel'] = trim($_POST['responsavel'] ?? '');
         $dados['company_id']  = $company_id;
 
-        if (($erro = gymflowErroFilial($dados)) === null) {
+        $end = gymflowEnderecoReceber($_POST, true);
+        $dados['endereco'] = $end['endereco'];
+        $dados['numero'] = $end['numero'];
+        $dados['complemento'] = $end['complemento'];
+        if (($erro = $end['erro'] ?? gymflowErroFilial($dados)) === null) {
             $operacao = 'cadastrar';
             require __DIR__ . '/../models/Filial.php';
 
@@ -81,15 +86,19 @@ if ($acao === 'listar') {
             'nome'        => trim($_POST['nome'] ?? ''),
             'cnpj'        => trim($_POST['cnpj'] ?? ''),
             'telefone'    => trim($_POST['telefone'] ?? ''),
-            'endereco'    => trim($_POST['endereco'] ?? ''),
-            'numero'      => trim($_POST['numero'] ?? ''),
-            'complemento' => trim($_POST['complemento'] ?? ''),
+            'endereco'    => '',
+            'numero'      => '',
+            'complemento' => '',
             'email'       => trim($_POST['email'] ?? ''),
             'responsavel' => trim($_POST['responsavel'] ?? ''),
             'company_id'  => (int) ($filial['company_id'] ?? $company_id)
         ];
 
-        if (($erro = gymflowErroFilial($dados)) === null) {
+        $end = gymflowEnderecoReceber($_POST, true);
+        $dados['endereco'] = $end['endereco'];
+        $dados['numero'] = $end['numero'];
+        $dados['complemento'] = $end['complemento'];
+        if (($erro = $end['erro'] ?? gymflowErroFilial($dados)) === null) {
             $operacao = 'atualizar';
             require __DIR__ . '/../models/Filial.php';
 

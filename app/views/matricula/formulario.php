@@ -543,15 +543,9 @@ if ($interno) {
 
                         <?php
 
-                        $campo(
-                            'endereco',
-                            'Endereço (opcional)',
-                            'text',
-                            [
-                                'maxlength' => 1000,
-                                'autocomplete' => 'street-address'
-                            ]
-                        );
+                        require_once __DIR__ . '/../../helpers/endereco-cadastro.php';
+                        gymflowEnderecoCampos($dados, false, $classes['grupo'], $classes['campo']);
+                        $mensagemCampo('endereco');
 
                         $attrsSenha = [
                             'minlength' => 8,

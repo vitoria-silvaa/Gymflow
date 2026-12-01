@@ -353,21 +353,7 @@ require __DIR__ . '/../shared/sidebar.php';
 
             </div>
 
-            <div class="md-campo">
-
-                <label for="endereco">Endereço</label>
-
-                <textarea
-                    id="endereco"
-                    name="endereco"
-                    maxlength="500"
-                    autocomplete="street-address"
-                    rows="3"
-                    placeholder="Rua, número, bairro e cidade"><?= $escDados(
-                                                                    $meusDados['endereco'] ?? ''
-                                                                ) ?></textarea>
-
-            </div>
+            <?php require_once __DIR__ . '/../../helpers/endereco-cadastro.php'; gymflowEnderecoCampos($meusDados, false, 'md-campo', ''); ?>
 
             <div class="md-acoes">
 

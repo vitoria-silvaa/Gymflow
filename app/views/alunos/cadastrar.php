@@ -196,62 +196,9 @@ include __DIR__ . '/../shared/sidebar.php';
 
             </div>
 
-            <!-- PARTE 3: ENDEREÇO -->
-            <!-- Os campos de CEP, rua, número etc. só ajudam a montar o "Endereço Completo".
-                 Só o campo "endereco" é enviado e salvo no banco. -->
             <div class="secao">
                 <h3 class="titulo-secao">Endereço</h3>
-
-                <div class="linha-cep">
-                    <div class="fin-form-group">
-                        <label>CEP</label>
-                        <!-- Quando sai do campo, busca o endereço pelo CEP -->
-                        <input type="text" id="cep" class="fin-input" placeholder="00000-000" maxlength="9" onblur="buscarCep(this.value)">
-                    </div>
-
-                    <div class="fin-form-group">
-                        <label>Logradouro / Rua</label>
-                        <input type="text" id="rua" class="fin-input" maxlength="150" placeholder="Rua, Avenida..." oninput="atualizarEndereco()">
-                    </div>
-                </div>
-
-                <div class="linha-numero">
-                    <div class="fin-form-group">
-                        <label>Número</label>
-                        <input type="text" id="numero" class="fin-input" maxlength="20" placeholder="123" oninput="atualizarEndereco()">
-                    </div>
-
-                    <div class="fin-form-group">
-                        <label>Bairro</label>
-                        <input type="text" id="bairro" class="fin-input" maxlength="100" placeholder="Bairro" oninput="atualizarEndereco()">
-                    </div>
-
-                    <div class="fin-form-group">
-                        <label>Cidade / UF</label>
-                        <input type="text" id="cidade_uf" class="fin-input" maxlength="100" placeholder="São Paulo/SP" oninput="atualizarEndereco()">
-                    </div>
-                </div>
-
-                <div class="caixa-condominio">
-                    <input type="checkbox" id="is_condominio" onchange="toggleCondominio()">
-                    <label for="is_condominio">É prédio / condomínio?</label>
-                </div>
-
-                <div id="div_condominio">
-                    <div class="fin-form-group">
-                        <label>Bloco / Torre</label>
-                        <input type="text" id="bloco" class="fin-input" maxlength="50" placeholder="Bloco A" oninput="atualizarEndereco()">
-                    </div>
-                    <div class="fin-form-group">
-                        <label>Apto / Sala</label>
-                        <input type="text" id="apto" class="fin-input" maxlength="50" placeholder="Apto 42" oninput="atualizarEndereco()">
-                    </div>
-                </div>
-
-                <div class="fin-form-group">
-                    <label>Endereço Completo (Formatado para o Sistema)</label>
-                    <input type="text" id="endereco" name="endereco" maxlength="500" class="fin-input campo-endereco" value="<?= htmlspecialchars($dados['endereco']) ?>" placeholder="Ex: Rua Exemplo, 123 - Bairro - Cidade/UF">
-                </div>
+                <?php require_once __DIR__ . '/../../helpers/endereco-cadastro.php'; gymflowEnderecoCampos($dados, false, 'fin-form-group', 'fin-input'); ?>
             </div>
 
             <!-- PARTE 4: FILIAL E PROFESSOR -->
@@ -300,6 +247,6 @@ include __DIR__ . '/../shared/sidebar.php';
 
 </main>
 
-<script src="<?= BASE_URL ?>/assets/js/alunos-form.js" defer></script>
+
 
 <?php include __DIR__ . '/../shared/footer.php'; ?>

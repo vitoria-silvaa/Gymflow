@@ -5,6 +5,7 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 require_once __DIR__ . '/../../config/sessao.php';
+require_once __DIR__ . '/../helpers/endereco-cadastro.php';
 
 verificarRole(['Admin', 'Recepcao']);
 
@@ -228,9 +229,13 @@ try {
                     );
                 }
 
-                $operacao = 'atualizar';
-
-                require __DIR__ . '/../models/Aluno.php';
+                $end = gymflowEnderecoReceber($_POST);
+                $dados['endereco'] = $end['endereco'];
+                $erroModel = $end['erro'];
+                if ($erroModel === null) {
+                    $operacao = 'atualizar';
+                    require __DIR__ . '/../models/Aluno.php';
+                }
 
                 if ($erroModel === '') {
 

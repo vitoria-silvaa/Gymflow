@@ -6,6 +6,7 @@ require_once __DIR__ . '/../helpers/validacao.php';
 
 verificarRole(['Admin']);
 require_once __DIR__ . '/../helpers/validacao-cadastros.php';
+require_once __DIR__ . '/../helpers/endereco-cadastro.php';
 $csrfCadastro = gymflowCsrfCadastro('funcionarios');
 
 $baseUrl = BASE_URL . '/app/controllers/FuncionarioController.php';
@@ -37,13 +38,15 @@ elseif ($acao === 'cadastrar') {
             'nome' => trim($_POST['nome'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
             'telefone' => trim($_POST['telefone'] ?? ''),
-            'endereco' => trim($_POST['endereco'] ?? ''),
+            'endereco' => '',
             'senha' => $_POST['senha'] ?? '',
             'role' => $_POST['role'] ?? '',
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
-        if (($erro = gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', false)) === null) {
+        $end = gymflowEnderecoReceber($_POST);
+        $dados['endereco'] = $end['endereco'];
+        if (($erro = $end['erro'] ?? gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', false)) === null) {
             $operacao = 'cadastrar';
             require __DIR__ . '/../models/Funcionario.php';
 
@@ -94,13 +97,15 @@ elseif ($acao === 'editar') {
             'nome' => trim($_POST['nome'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
             'telefone' => trim($_POST['telefone'] ?? ''),
-            'endereco' => trim($_POST['endereco'] ?? ''),
+            'endereco' => '',
             'senha' => $_POST['senha'] ?? '',
             'role' => $_POST['role'] ?? '',
             'id_filial' => (int) ($_POST['id_filial'] ?? 0)
         ];
 
-        if (($erro = gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', true)) === null) {
+        $end = gymflowEnderecoReceber($_POST);
+        $dados['endereco'] = $end['endereco'];
+        if (($erro = $end['erro'] ?? gymflowErroFuncionario($dados, $_POST['confirmar_senha'] ?? '', true)) === null) {
             $operacao = 'atualizar';
 
             require __DIR__ . '/../models/Funcionario.php';

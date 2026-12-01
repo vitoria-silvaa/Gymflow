@@ -195,20 +195,7 @@ include __DIR__ . '/../shared/sidebar.php';
 
                 </div>
 
-                <div class="fin-form-group col-span-2">
-
-                    <label for="endereco">
-                        Endereço
-                    </label>
-
-                    <textarea
-                        id="endereco"
-                        name="endereco"
-                        class="fin-form-input"
-                        maxlength="1000"
-                        rows="3"><?= $h($dados['endereco'] ?? '') ?></textarea>
-
-                </div>
+                <?php require_once __DIR__ . '/../../helpers/endereco-cadastro.php'; gymflowEnderecoCampos($dados, false, 'fin-form-group', 'fin-form-input'); ?>
 
             </div>
 

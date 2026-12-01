@@ -134,9 +134,10 @@ if ($metodo === 'POST') {
                 $lerCampo('telefone')
             );
 
-            $endereco = trim(
-                $lerCampo('endereco')
-            );
+            require_once __DIR__ . '/../helpers/endereco-cadastro.php';
+            $end = gymflowEnderecoReceber($_POST);
+            if ($end['erro'] !== null) throw new DomainException($end['erro']);
+            $endereco = $end['endereco'];
 
             // Manter somente os números do telefone.
 

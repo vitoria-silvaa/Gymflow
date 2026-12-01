@@ -102,19 +102,7 @@ include __DIR__ . '/../shared/sidebar.php';
 
             <h3 class="ui-secao-titulo">Endereço</h3>
 
-            <div class="fin-form-grid ui-grid-cep">
-                <div class="fin-form-group">
-                    <label>CEP</label>
-                    <div class="ui-cep-grupo">
-                        <input type="text" id="cep" class="fin-input" maxlength="9" placeholder="00000-000">
-                        <button type="button" class="fin-btn fin-btn-secondary ui-btn-cep" onclick="buscarCep()">Buscar</button>
-                    </div>
-                </div>
-                <div class="fin-form-group">
-                    <label>Endereço Completo (Rua, Número, Bairro, Cidade - UF)</label>
-                    <input type="text" name="endereco" id="endereco" class="fin-input" value="<?= htmlspecialchars($_POST['endereco'] ?? '') ?>" placeholder="Digite ou busque pelo CEP">
-                </div>
-            </div>
+            <?php require_once __DIR__ . '/../../helpers/endereco-cadastro.php'; gymflowEnderecoCampos($dados ?? [], false, 'fin-form-group', 'fin-input'); ?>
 
             <h3 class="ui-secao-titulo">Vínculo de Unidade</h3>
 
@@ -140,6 +128,6 @@ include __DIR__ . '/../shared/sidebar.php';
     </section>
 </main>
 
-<script src="<?= BASE_URL ?>/assets/js/cep-busca.js" defer></script>
+
 
 <?php include __DIR__ . '/../shared/footer.php'; ?>

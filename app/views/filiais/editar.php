@@ -89,47 +89,7 @@ include __DIR__ . '/../shared/sidebar.php';
             
             <h3 class="ui-secao-titulo-topo">Endereço</h3>
 
-            <div class="ui-flex-linha-mb">
-                <div class="campo-editar-filial ui-flex-1">
-                    <label>CEP</label>
-                    <div class="ui-cep-grupo">
-                        <input type="text" id="cep" maxlength="9" placeholder="00000-000">
-                        <button type="button" class="fin-btn fin-btn-secondary ui-btn-cep" onclick="buscarCep()">Buscar</button>
-                    </div>
-                </div>
-                
-                <div class="campo-editar-filial ui-flex-3">
-                    <label for="endereco">Endereço (Rua, Avenida, etc.)</label>
-                    <input
-                        type="text"
-                        id="endereco"
-                        name="endereco"
-                        value="<?= htmlspecialchars($filial['endereco'] ?? '') ?>"
-                        placeholder="Digite ou busque pelo CEP">
-                </div>
-            </div>
-
-            <div class="ui-flex-linha">
-                <div class="campo-editar-filial ui-flex-1">
-                    <label for="numero">Número</label>
-                    <input
-                        type="text"
-                        id="numero"
-                        name="numero"
-                        value="<?= htmlspecialchars($filial['numero'] ?? '') ?>"
-                        placeholder="Ex: 123">
-                </div>
-                
-                <div class="campo-editar-filial ui-flex-3">
-                    <label for="complemento">Complemento (Bloco, Apto, Sala, etc.)</label>
-                    <input
-                        type="text"
-                        id="complemento"
-                        name="complemento"
-                        value="<?= htmlspecialchars($filial['complemento'] ?? '') ?>"
-                        placeholder="Ex: Sala 42">
-                </div>
-            </div>
+            <?php require_once __DIR__ . '/../../helpers/endereco-cadastro.php'; gymflowEnderecoCampos($filial, true, 'campo-editar-filial', ''); ?>
 
             <div class="campo-editar-filial">
                 <label for="responsavel">Responsável</label>
@@ -164,32 +124,6 @@ include __DIR__ . '/../shared/sidebar.php';
 
 </div>
 
-<script>
-function buscarCep() {
-    var cep = document.getElementById('cep').value.replace(/\D/g, '');
-    if (cep !== "") {
-        var validacep = /^[0-9]{8}$/;
-        if(validacep.test(cep)) {
-            document.getElementById('endereco').value = "...";
-            fetch('https://viacep.com.br/ws/'+ cep +'/json/')
-            .then(response => response.json())
-            .then(data => {
-                if (!("erro" in data)) {
-                    document.getElementById('endereco').value = data.logradouro + ', ' + data.bairro + ', ' + data.localidade + ' - ' + data.uf;
-                } else {
-                    alert("CEP não encontrado.");
-                    document.getElementById('endereco').value = "";
-                }
-            })
-            .catch(error => {
-                alert("Erro ao buscar CEP.");
-                document.getElementById('endereco').value = "";
-            });
-        } else {
-            alert("Formato de CEP inválido.");
-        }
-    }
-}
-</script>
+
 
 <?php include __DIR__ . '/../shared/footer.php'; ?>

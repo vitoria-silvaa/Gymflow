@@ -1,6 +1,8 @@
 <?php
 // app/models/Matricula.php
 
+require_once __DIR__ . '/../helpers/endereco-cadastro.php';
+
 final class MatriculaErro extends DomainException {}
 
 final class MatriculaModel
@@ -360,6 +362,11 @@ final class MatriculaModel
         array &$erros
     ): array {
 
+        if (isset($entrada['addr_form'])) {
+            $end = gymflowEnderecoReceber($entrada);
+            $entrada['endereco'] = $end['endereco'];
+            if ($end['erro'] !== null) $erros['endereco'] = $end['erro'];
+        }
         $d = [];
 
         foreach ([
