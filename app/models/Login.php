@@ -144,6 +144,7 @@ function loginAtualizarSenhaReset(
     $stmt = $pdo->prepare(
         "UPDATE users
          SET password = ?,
+             remember_token = NULL,
              reset_token = NULL,
              reset_token_expires_at = NULL
          WHERE id = ?"

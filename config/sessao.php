@@ -201,6 +201,7 @@ function obterEmpresaLogada(): int
 
 function efetuarLogout(): void
 {
+    global $pdo;
     /*
      * CORREÇÃO:
      * Guardar a empresa antes de destruir a sessão.

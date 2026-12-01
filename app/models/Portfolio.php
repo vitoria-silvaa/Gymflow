@@ -11,24 +11,24 @@ $company_id = (int) ($company_id ?? 0);
 $erroModel = '';
 
 $configPadrao = [
-    'app_name'             => 'GymCore',
+    'app_name'             => 'GymFlow',
     'theme_mode'           => 'dark',
     'primary_color'        => '#C9A227',
     'secondary_color'      => '#000000',
     'logo_url'             => '',
     'hero_title'           => 'Transforme seu corpo.',
-    'hero_subtitle'        => '...',
+    'hero_subtitle'        => 'Conheça nossos planos e modalidades.',
     'hero_cta'             => 'Matricule-se',
-    'about_text'           => '...',
+    'about_text'           => 'Conheça nossa academia e descubra as opções de treino.',
     'about_image'          => '',
     'company_values'       => '',
     'company_competencies' => '',
     'contact_title'        => 'Entre em contato conosco',
     'contact_subtitle'     => 'Nossa equipe está pronta para ajudar você.',
     'contact_form_title'   => 'Ficaremos felizes em te atender!',
-    'contact_email'        => 'contato@gymflow.com',
-    'contact_phone'        => '(11) 98765-4321',
-    'contact_hours'        => 'Segunda a sexta: 06h às 22h | Sábado: 08h às 18h | Domingo: 08h às 14h',
+    'contact_email'        => '',
+    'contact_phone'        => '',
+    'contact_hours'        => '',
     'contact_image'        => '',
     'instagram_url'        => '',
     'facebook_url'         => '',
@@ -37,9 +37,9 @@ $configPadrao = [
     'feedback_title'       => 'Como foi sua experiência?',
     'feedback_subtitle'    => 'Envie seu feedback e nos ajude a melhorar sua experiência.',
     'feedback_image'       => '',
-    'accepts_wellhub'      => 1,
+    'accepts_wellhub'      => 0,
     'wellhub_icon'         => '',
-    'accepts_totalpass'    => 1,
+    'accepts_totalpass'    => 0,
     'totalpass_icon'       => ''
 ];
 
@@ -384,7 +384,7 @@ try {
 
         $tituloPagina = $administrativo
             ? 'Portfólio'
-            : ($config['app_name'] ?? 'GymCore');
+            : ($config['app_name'] ?? 'GymFlow');
     }
 
     // ============================================
@@ -402,6 +402,27 @@ try {
         // ========================================
         // 2.1 CONFIGURAÇÕES GERAIS
         // ========================================
+
+        $nomeAcademia = null;
+
+        if (array_key_exists('nomeAcademia', $dadosPost)) {
+
+            $nomeAcademia = $dadosPost['nomeAcademia'];
+
+            if (!is_string($nomeAcademia)) {
+                throw new RuntimeException(
+                    'Nome da academia invalido.'
+                );
+            }
+
+            $nomeAcademia = trim($nomeAcademia);
+
+            if (preg_match('/\A[^\p{Cc}]{1,100}\z/u', $nomeAcademia) !== 1) {
+                throw new RuntimeException(
+                    'Informe um nome de academia com 1 a 100 caracteres.'
+                );
+            }
+        }
 
         $corPrimaria = trim(
             (string) ($dadosPost['corPrimaria'] ?? '#C9A227')
@@ -502,6 +523,10 @@ try {
         // ========================================
         // 2.2 TRANSAÇÃO DO BANCO
         // ========================================
+
+        if ($nomeAcademia !== null) {
+            $camposConfig['app_name'] = $nomeAcademia;
+        }
 
         $pdo->beginTransaction();
 

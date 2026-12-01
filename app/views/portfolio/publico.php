@@ -149,7 +149,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
         <?php if (empty($modalidades)): ?>
 
             <p class="mensagem-vazia">
-                Nenhuma modalidade cadastrada no momento.
+                Ainda não há modalidades disponíveis para consulta.
             </p>
 
         <?php else: ?>
@@ -235,7 +235,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
         <?php if (empty($planos)): ?>
 
             <p class="mensagem-vazia">
-                Nenhum plano disponível no momento.
+                Ainda não há planos disponíveis para consulta.
             </p>
 
         <?php else: ?>
@@ -469,7 +469,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
         <?php if (empty($filiais)): ?>
 
             <p class="mensagem-vazia">
-                Nenhuma unidade cadastrada no momento.
+                Ainda não há unidades disponíveis para consulta.
             </p>
 
         <?php else: ?>
@@ -712,7 +712,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
                     <div
                         class="unidades-mapa-box"
                         id="mapa-unidades"
-                        aria-label="Mapa com as unidades da GymFlow">
+                        aria-label="Mapa de unidades — <?= $portfolioEsc($portfolioNome) ?>">
                     </div>
 
                 </div>
@@ -771,7 +771,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
 
             <div
                 id="mapa-unidades-completo"
-                aria-label="Mapa completo com as unidades da GymFlow">
+                aria-label="Mapa completo de unidades — <?= $portfolioEsc($portfolioNome) ?>">
             </div>
 
         </div>
@@ -843,7 +843,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
                 </span>
 
                 <h3>
-                    O que guia a GymFlow todos os dias
+                    O que guia <?= $portfolioEsc($portfolioNome) ?> todos os dias
                 </h3>
 
             </div>
@@ -936,7 +936,7 @@ include __DIR__ . '/../shared/portfolio_header.php';
 
                         <img
                             src="<?= htmlspecialchars($config['contact_image']) ?>"
-                            alt="Atendimento GymFlow"
+                            alt="Atendimento — <?= $portfolioEsc($portfolioNome) ?>"
                             class="contato-imagem">
 
                     <?php else: ?>

@@ -116,6 +116,17 @@
                    <div id="tab-design" class="tab-content">
                        <h2>Design</h2>
                        <div>
+                           <label for="nomeAcademia">Nome da academia</label>
+
+                           <input
+                               type="text"
+                               id="nomeAcademia"
+                               name="nomeAcademia"
+                               maxlength="100"
+                               required
+                               value="<?= htmlspecialchars($config['app_name'] ?? 'GymFlow', ENT_QUOTES, 'UTF-8') ?>">
+                       </div>
+                       <div>
                            <label>Cor Primária</label>
                            <input type="color" id="corPrimaria" name="corPrimaria" value="<?= htmlspecialchars($config['primary_color'] ?? '#C9A227') ?>">
                        </div>

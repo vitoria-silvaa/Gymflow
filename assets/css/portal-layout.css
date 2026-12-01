@@ -1,0 +1,704 @@
+/* ==================================================
+   GYMFLOW - PADRONIZACAO DO PORTAL DO ALUNO
+   Referencia: Dashboard Administrativo
+   assets/css/portal-layout.css
+================================================== */
+
+body.perfil-aluno {
+    --portal-layout-largura: 1500px;
+    --portal-layout-padding: 30px 32px 45px;
+    --portal-layout-titulo: 28px;
+    --portal-layout-subtitulo: 14px;
+
+    --portal-layout-header-margem: 24px;
+    --portal-layout-header-padding: 20px;
+
+    --portal-layout-card-padding: 24px;
+    --portal-layout-gap: 20px;
+
+    --portal-layout-raio-card: var(--ui-raio-md, 10px);
+    --portal-layout-raio-campo: var(--ui-raio-sm, 6px);
+
+    --portal-layout-campo-altura: 40px;
+}
+
+/* ==================================================
+   1. SIDEBAR
+================================================== */
+
+body.perfil-aluno .sidebar-logo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+    min-width: 0;
+}
+
+body.perfil-aluno .sidebar-logo-imagem {
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    object-fit: contain;
+}
+
+body.perfil-aluno .sidebar-logo span {
+    min-width: 0;
+
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.perfil-aluno .sidebar-logo::after {
+    position: absolute;
+    bottom: 0;
+    left: 8px;
+
+    margin: 0;
+
+    width: 24px;
+    height: 2px;
+}
+
+body.perfil-aluno .sidebar-header {
+    gap: 4px;
+}
+
+@media (width > 768px) {
+
+    body.perfil-aluno:not(.sidebar-collapsed) .sidebar-logo {
+        flex: 1;
+        min-height: 48px;
+        padding-bottom: 8px;
+    }
+
+    body.perfil-aluno.sidebar-collapsed .sidebar-logo {
+        flex: 0 0 0;
+        width: 0;
+        padding: 0;
+        opacity: 0;
+        visibility: hidden;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    body.perfil-aluno .sidebar-logo {
+        flex: 1;
+        min-height: 48px;
+        padding-bottom: 8px;
+    }
+
+}
+
+/* ==================================================
+   2. DIMENSOES GERAIS DAS PAGINAS
+================================================== */
+
+@media screen {
+
+    body.perfil-aluno main:is(.portal-aluno,
+        .portal-conteudo,
+        .meus-dados-page,
+        .faturas-page,
+        .contratos-page,
+        .minhas-medidas-page,
+        .avaliacao-aluno-page,
+        .treinos-page,
+        .tg-page,
+        .gf-page) {
+        width: 100%;
+        max-width: var(--portal-layout-largura);
+        min-width: 0;
+
+        margin: 0 auto;
+        padding: var(--portal-layout-padding);
+
+        box-sizing: border-box;
+
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 15px;
+    }
+
+    /* CABECALHOS */
+
+    body.perfil-aluno main :is(.portal-header,
+        .portal-boas-vindas,
+        .inicio-header,
+        .md-header,
+        .mm-cabecalho,
+        .faturas-header,
+        .contratos-header,
+        .avaliacao-cabecalho,
+        .treinos-header,
+        .tg-page-header,
+        .gf-page-header) {
+        margin: 0 0 var(--portal-layout-header-margem);
+        padding: 0 0 var(--portal-layout-header-padding);
+
+        gap: 20px;
+
+        border-bottom: 1px solid var(--ui-borda);
+
+        background: transparent;
+        box-shadow: none;
+    }
+
+    /* TITULOS */
+
+    body.perfil-aluno main :is(.portal-header,
+        .portal-boas-vindas,
+        .inicio-header,
+        .md-header,
+        .mm-cabecalho,
+        .faturas-header,
+        .contratos-header,
+        .avaliacao-cabecalho,
+        .treinos-header,
+        .tg-page-header,
+        .gf-page-header) h1 {
+        margin: 0 0 8px;
+
+        font-family: inherit;
+        font-size: var(--portal-layout-titulo);
+        font-weight: 700;
+        line-height: 1.3;
+
+        letter-spacing: normal;
+
+        color: var(--ui-texto);
+
+        text-transform: none;
+        overflow-wrap: anywhere;
+    }
+
+    /* DESCRICOES */
+
+    body.perfil-aluno main :is(.portal-header,
+        .portal-boas-vindas,
+        .inicio-header,
+        .md-header,
+        .mm-cabecalho,
+        .faturas-header,
+        .contratos-header,
+        .avaliacao-cabecalho,
+        .treinos-header,
+        .tg-page-header,
+        .gf-page-header)>p,
+
+    body.perfil-aluno main :is(.portal-header,
+        .portal-boas-vindas,
+        .inicio-header,
+        .md-header,
+        .mm-cabecalho,
+        .faturas-header,
+        .contratos-header,
+        .avaliacao-cabecalho,
+        .treinos-header,
+        .tg-page-header,
+        .gf-page-header)>div>p {
+        margin: 0;
+
+        font-family: inherit;
+        font-size: var(--portal-layout-subtitulo);
+        font-weight: 400;
+        line-height: 1.6;
+
+        color: var(--ui-texto-suave);
+    }
+
+    /* ETIQUETAS REDUNDANTES */
+
+    body.perfil-aluno main :is(.portal-header,
+        .inicio-header,
+        .md-header,
+        .mm-cabecalho,
+        .faturas-header,
+        .contratos-header,
+        .avaliacao-cabecalho,
+        .treinos-header,
+        .tg-page-header,
+        .gf-page-header) :is(.portal-eyebrow,
+        .inicio-eyebrow,
+        .md-eyebrow,
+        .mm-eyebrow,
+        .faturas-eyebrow,
+        .contratos-eyebrow,
+        .tg-eyebrow) {
+        display: none;
+    }
+
+}
+
+/* ==================================================
+   3. PADRAO DOS CARDS
+================================================== */
+
+body.perfil-aluno main :is(.portal-card,
+    .quick-action,
+    .md-card) {
+    border-radius: var(--portal-layout-raio-card);
+
+    border: 1px solid var(--ui-borda);
+
+    background-color: var(--ui-fundo-card);
+
+    box-shadow: none;
+
+    min-width: 0;
+}
+
+/* ==================================================
+   4. MEUS DADOS
+================================================== */
+
+body.perfil-aluno .meus-dados-page {
+    --md-texto: var(--ui-texto);
+    --md-suave: var(--ui-texto-suave);
+    --md-card: var(--ui-fundo-card);
+    --md-borda: var(--ui-borda);
+
+    --md-verde: var(--portal-sucesso);
+    --md-vermelho: var(--portal-perigo);
+}
+
+body.perfil-aluno .meus-dados-page .md-card {
+    padding: var(--portal-layout-card-padding);
+    margin-bottom: var(--portal-layout-gap);
+}
+
+body.perfil-aluno .meus-dados-page .md-card:last-child {
+    margin-bottom: 0;
+}
+
+/* Cabecalhos internos */
+
+body.perfil-aluno .meus-dados-page .md-card-header {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid var(--ui-borda);
+}
+
+body.perfil-aluno .meus-dados-page .md-card-header h2 {
+    margin: 0 0 5px;
+
+    color: var(--ui-texto);
+
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+body.perfil-aluno .meus-dados-page .md-card-header p {
+    margin: 0;
+
+    color: var(--ui-texto-suave);
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Icones */
+
+body.perfil-aluno .meus-dados-page .md-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    background: transparent;
+    color: var(--ui-texto-suave);
+
+    border: 0;
+    border-radius: 0;
+}
+
+body.perfil-aluno .meus-dados-page .md-card-icon svg {
+    width: 24px;
+    height: 24px;
+
+    stroke-width: 1.6;
+}
+
+/* Perfil */
+
+body.perfil-aluno .meus-dados-page .md-perfil {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+}
+
+body.perfil-aluno .meus-dados-page .md-avatar {
+    width: 72px;
+    height: 72px;
+
+    flex-shrink: 0;
+
+    font-size: 24px;
+    font-weight: 700;
+}
+
+body.perfil-aluno .meus-dados-page .md-perfil-info {
+    flex: 1;
+    min-width: 0;
+}
+
+body.perfil-aluno .meus-dados-page .md-perfil-info h2 {
+    font-size: 22px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+body.perfil-aluno .meus-dados-page .md-perfil-info p {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+body.perfil-aluno .meus-dados-page .md-status {
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Distribuicao dos campos */
+
+body.perfil-aluno .meus-dados-page .md-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--portal-layout-gap);
+}
+
+body.perfil-aluno .meus-dados-page .md-campo {
+    min-width: 0;
+    gap: 6px;
+}
+
+body.perfil-aluno .meus-dados-page .md-campo label,
+body.perfil-aluno .meus-dados-page .md-campo>span,
+body.perfil-aluno .meus-dados-page .md-campo-rotulo {
+    margin: 0;
+
+    color: var(--ui-texto-suave);
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+body.perfil-aluno .meus-dados-page .md-readonly {
+    min-height: var(--portal-layout-campo-altura);
+
+    padding: 10px 12px;
+
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--ui-texto);
+
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Formularios de contato e senha */
+
+body.perfil-aluno .meus-dados-page .md-form {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--portal-layout-gap);
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: 0;
+
+    box-shadow: none;
+}
+
+body.perfil-aluno .meus-dados-page .md-form input:not([type="hidden"]),
+body.perfil-aluno .meus-dados-page .md-form textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--portal-layout-campo-altura);
+
+    margin: 0;
+    padding: 9px 12px;
+
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+
+    border: 1px solid var(--ui-input-borda);
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+
+    box-shadow: none;
+}
+
+body.perfil-aluno .meus-dados-page .md-form textarea {
+    min-height: 90px;
+
+    resize: vertical;
+}
+
+body.perfil-aluno .meus-dados-page .md-form input:focus,
+body.perfil-aluno .meus-dados-page .md-form textarea:focus {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+
+    border-color: var(--cor-primaria);
+    box-shadow: none;
+}
+
+body.perfil-aluno .meus-dados-page .md-form .md-acoes,
+body.perfil-aluno .meus-dados-page .md-form .md-aviso {
+    grid-column: 1 / -1;
+}
+
+/* Botoes */
+
+body.perfil-aluno .meus-dados-page .md-btn {
+    min-height: var(--portal-layout-campo-altura);
+
+    padding: 9px 16px;
+
+    background-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+
+    border: 1px solid transparent;
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: none;
+}
+
+body.perfil-aluno .meus-dados-page .md-btn:hover {
+    background-color: var(--cor-primaria-hover);
+
+    filter: none;
+    transform: none;
+}
+
+/* Seguranca */
+
+body.perfil-aluno .meus-dados-page .md-seguranca {
+    border-radius: var(--portal-layout-raio-campo);
+}
+
+body.perfil-aluno .meus-dados-page .md-seguranca summary {
+    padding: 14px 16px;
+}
+
+body.perfil-aluno .meus-dados-page .md-seguranca .md-form {
+    padding: 20px;
+
+    border-top: 1px solid var(--ui-borda);
+}
+
+body.perfil-aluno .meus-dados-page .md-seguranca .md-form>.md-campo:first-of-type {
+    grid-column: 1 / -1;
+}
+
+/* Mensagens */
+
+body.perfil-aluno .meus-dados-page .md-mensagem {
+    padding: 12px 16px;
+
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 13px;
+}
+
+/* ==================================================
+   5. AVALIAR ACADEMIA
+================================================== */
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-conteudo {
+    gap: var(--portal-layout-gap);
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-lateral {
+    gap: var(--portal-layout-gap);
+}
+
+body.perfil-aluno .avaliacao-aluno-page :is(.avaliacao-card,
+    .avaliacao-info-card,
+    .avaliacao-resumo-card) {
+    padding: var(--portal-layout-card-padding);
+
+    border-radius: var(--portal-layout-raio-card);
+
+    box-shadow: none;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-card-topo h2 {
+    margin: 0 0 7px;
+
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: normal;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-info-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-info-icone {
+    width: 30px;
+    height: 30px;
+
+    margin-bottom: 12px;
+
+    background: transparent;
+    color: var(--ui-texto-suave);
+
+    border: 0;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-info-icone svg {
+    width: 25px;
+    height: 25px;
+
+    stroke-width: 1.6;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-voltar {
+    min-height: var(--portal-layout-campo-altura);
+
+    padding: 9px 16px;
+
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-formulario textarea {
+    padding: 12px;
+
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+body.perfil-aluno .avaliacao-aluno-page .avaliacao-btn-salvar {
+    min-height: var(--portal-layout-campo-altura);
+
+    padding: 9px 16px;
+
+    border-radius: var(--portal-layout-raio-campo);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: none;
+}
+
+/* ==================================================
+   6. RESPONSIVIDADE
+   Mesmo padrao do Dashboard Administrativo
+================================================== */
+
+@media screen and (max-width: 768px) {
+
+    body.perfil-aluno {
+        --portal-layout-padding: 24px 20px 40px;
+
+        --portal-layout-card-padding: 18px;
+        --portal-layout-gap: 14px;
+    }
+
+    body.perfil-aluno .meus-dados-page .md-avatar {
+        width: 58px;
+        height: 58px;
+
+        font-size: 20px;
+    }
+
+}
+
+@media screen and (max-width: 700px) {
+
+    body.perfil-aluno {
+        --portal-layout-titulo: 24px;
+        --portal-layout-subtitulo: 13px;
+        --portal-layout-header-margem: 22px;
+        --portal-layout-header-padding: 16px;
+    }
+
+    body.perfil-aluno .meus-dados-page .md-grid,
+    body.perfil-aluno .meus-dados-page .md-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.perfil-aluno .meus-dados-page .md-card-header h2 {
+        font-size: 18px;
+    }
+
+    body.perfil-aluno .meus-dados-page .md-perfil-info h2 {
+        font-size: 18px;
+    }
+
+    body.perfil-aluno .meus-dados-page .md-btn {
+        width: 100%;
+    }
+
+    body.perfil-aluno .meus-dados-page .md-seguranca .md-form {
+        padding: 16px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    body.perfil-aluno {
+        --portal-layout-padding: 20px 16px 35px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    body.perfil-aluno .meus-dados-page *,
+    body.perfil-aluno .avaliacao-aluno-page * {
+        transition: none !important;
+    }
+
+}

@@ -16,7 +16,18 @@ $nomeUsuarioLogado = $usuarioLogado
     ? trim($_SESSION['usuario_nome'] ?? '')
     : '';
 
-$tituloPagina = $config['app_name'] ?? 'GymCore';
+$tituloPagina = $config['app_name'] ?? 'GymFlow';
+
+$textoPadraoPublico = [
+    'hero_subtitle' => 'Conheça nossos planos e modalidades.',
+    'about_text' => 'Conheça nossa academia e descubra as opções de treino.'
+];
+
+foreach ($textoPadraoPublico as $campo => $texto) {
+    if (in_array(trim((string) ($config[$campo] ?? '')), ['...', '…'], true)) {
+        $config[$campo] = $texto;
+    }
+}
 
 // Dados de sessão para avaliação pública
 $empresaDoSite = (int) ($company_id ?? 0);
