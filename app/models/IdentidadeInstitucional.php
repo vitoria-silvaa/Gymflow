@@ -145,3 +145,71 @@ function carregarIdentidadePainelInterno(PDO $pdo): array
 
     return $identidade;
 }
+
+
+// Salva apenas a preferência individual, sem alterar a marca institucional.
+function salvarTemaPainelInterno(PDO $pdo, string $tema): void
+{
+    if (!in_array($tema, ['light', 'dark'], true)) {
+        throw new InvalidArgumentException('Tema inválido.');
+    }
+
+    // Confirma usuário, perfil e empresa antes de gravar.
+    carregarIdentidadePainelInterno($pdo);
+
+    $stmt = $pdo->prepare("INSERT INTO preferencias_usuario (user_id, tema)
+        VALUES (:usuario_id, :tema)
+        ON DUPLICATE KEY UPDATE tema = VALUES(tema)");
+    $stmt->execute([
+        ':usuario_id' => (int) $_SESSION['usuario_id'],
+        ':tema' => $tema
+    ]);
+
+    $_SESSION['tema'] = $tema;
+}
+
+// Retorna apenas a telas GET conhecidas do perfil, nunca a URLs externas.
+function retornoTemaPainelInterno(string $role, string $controlador, array $query): string
+{
+    $rotas = [
+        'DashboardController.php' => ['', ['periodo', 'data_inicio', 'data_fim']],
+    ];
+
+    if ($role === 'Professor') {
+        $rotas += [
+            'TreinoController.php' => ['', ['aluno_id', 'editar', 'novo']],
+            'ExercicioController.php' => [['', 'novo', 'editar'], ['grupo', 'id', 'pesquisa']],
+            'AvaliacaoFisicaController.php' => ['', []],
+        ];
+    } elseif ($role === 'Recepcao') {
+        $rotas += [
+            'AlunoController.php' => [['', 'listar', 'visualizar', 'editar'], ['cpf', 'filial_id', 'id', 'status']],
+            'PlanoController.php' => [['', 'listar', 'cadastrar', 'editar'], ['id']],
+            'RecebimentoController.php' => ['', ['matricula_nova']],
+            'CaixaFisicoController.php' => ['', []],
+            'CrmController.php' => [['', 'listar', 'cadastrar', 'editar'], ['id']],
+            'MatriculaController.php' => [['identificacao', 'verificacao', 'filial', 'pagamento'], ['modo', 'lead_id']],
+        ];
+    }
+
+    if (!isset($rotas[$controlador])) {
+        return 'DashboardController.php';
+    }
+
+    [$acoes, $campos] = $rotas[$controlador];
+    $acao = $query['acao'] ?? '';
+    if (!is_string($acao) || !in_array($acao, (array) $acoes, true)) {
+        return 'DashboardController.php';
+    }
+    if ($controlador === 'MatriculaController.php' && ($query['modo'] ?? '') !== 'interno') {
+        return 'DashboardController.php';
+    }
+
+    $params = $acao === '' ? [] : ['acao' => $acao];
+    foreach ($campos as $campo) {
+        if (isset($query[$campo]) && is_scalar($query[$campo])) {
+            $params[$campo] = (string) $query[$campo];
+        }
+    }
+    return $controlador . ($params ? '?' . http_build_query($params) : '');
+}

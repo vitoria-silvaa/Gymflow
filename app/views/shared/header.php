@@ -15,6 +15,15 @@ $usuario = $_SESSION['usuario_nome'] ?? 'Usuário';
 $titulo = $tituloPagina ?? 'Dashboard';
 
 $identidadeAlunoDisponivel = false;
+$identidadeInternaDisponivel = false;
+$rotulosPerfil = [
+    'Admin' => 'Administrador',
+    'Recepcao' => 'Recepção',
+    'Professor' => 'Professor',
+    'Aluno' => 'Aluno',
+    'Financeiro' => 'Financeiro'
+];
+$rotuloPerfil = $rotulosPerfil[$role] ?? $role;
 
 // =============================================
 // 2. IDENTIDADE INSTITUCIONAL DO ALUNO
@@ -88,6 +97,8 @@ if (in_array(
 
         $identidadeInterna =
             carregarIdentidadePainelInterno($pdo);
+
+        $identidadeInternaDisponivel = true;
     } catch (Throwable $e) {
 
         error_log(
@@ -102,6 +113,20 @@ if (in_array(
 
         $_SESSION[$chave] = $valor;
     }
+}
+
+// Token e retorno da troca de tema dos funcionários.
+if ($identidadeInternaDisponivel) {
+    if (empty($_SESSION['tema_funcionario_csrf']) ||
+        !is_string($_SESSION['tema_funcionario_csrf'])) {
+        $_SESSION['tema_funcionario_csrf'] = bin2hex(random_bytes(32));
+    }
+
+    $retornoTemaFuncionario = retornoTemaPainelInterno(
+        $role,
+        basename($_SERVER['SCRIPT_NAME'] ?? ''),
+        $_GET
+    );
 }
 
 // =============================================
@@ -517,7 +542,23 @@ if (!empty($cssEspecifico)) {
 
         <div class="header-direita">
 
-            <!-- TROCA DE TEMA EXCLUSIVA DO ALUNO -->
+            <!-- TROCA INDIVIDUAL DE TEMA -->
+
+            <?php if ($identidadeInternaDisponivel): ?>
+
+                <form class="painel-tema-form" method="POST"
+                    action="<?= BASE_URL ?>/app/controllers/TemaFuncionarioController.php">
+                    <input type="hidden" name="csrf_token" value="<?= $escapar($_SESSION['tema_funcionario_csrf']) ?>">
+                    <input type="hidden" name="tema" value="<?= $escapar($proximoTema) ?>">
+                    <input type="hidden" name="retorno" value="<?= $escapar($retornoTemaFuncionario) ?>">
+                    <button type="submit" class="painel-tema-toggle"
+                        aria-label="<?= $escapar($rotuloTema) ?>"
+                        title="<?= $escapar($rotuloTema) ?>">
+                        <i data-lucide="<?= $escapar($iconeTema) ?>"></i>
+                    </button>
+                </form>
+
+            <?php endif; ?>
 
             <?php if (
                 $role === 'Aluno' &&
@@ -609,7 +650,7 @@ if (!empty($cssEspecifico)) {
 
             <span>
                 <?= $escapar($usuario) ?>
-                (<?= $escapar($role) ?>)
+                (<?= $escapar($rotuloPerfil) ?>)
             </span>
 
         </div>

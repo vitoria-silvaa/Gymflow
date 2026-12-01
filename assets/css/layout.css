@@ -710,3 +710,58 @@ body > #appSidebar {
     background-color: var(--cor-secundaria);
     color: var(--cor-sobre-secundaria);
 }
+
+/* Troca de tema dos funcionários: mesmo padrão do portal do aluno. */
+body > .header .painel-tema-form {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+body > .header .painel-tema-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--header-texto);
+    border: 1px solid var(--header-borda);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+body > .header .painel-tema-toggle:hover {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    border-color: var(--cor-primaria);
+}
+
+body > .header .painel-tema-toggle svg {
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+}
+
+body > .header .painel-tema-toggle:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    body > .header .painel-tema-toggle { width: 34px; height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body > .header .painel-tema-toggle { transition: none; }
+}
