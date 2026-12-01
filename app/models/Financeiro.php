@@ -241,6 +241,9 @@ try {
                 THEN 'dinheiro'
 
             WHEN $forma IN (
+                'pix simulado',
+                'crédito simulado',
+                'débito simulado',
                 'pix',
                 'credito',
                 'crédito',

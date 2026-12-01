@@ -98,6 +98,17 @@ require __DIR__ . '/../shared/sidebar.php';
 
 <main class="faturas-page">
 
+    <?php if (!empty($cartaoFlash)): ?>
+
+        <div class="recibo-mensagem" role="status"
+            data-tipo="<?= $cartaoFlash['ok'] ? 'sucesso' : 'erro' ?>">
+
+            <?= $esc($cartaoFlash['texto']) ?>
+
+        </div>
+
+    <?php endif; ?>
+
     <!-- CABEÇALHO -->
 
     <header class="faturas-header">
@@ -412,6 +423,137 @@ require __DIR__ . '/../shared/sidebar.php';
 
                                 </button>
 
+                            <?php elseif (
+                                $demoCartao && $id > 0 &&
+                                in_array($conta['status'], ['Aberto','Vencido','Atrasado'], true)
+                            ): ?>
+
+                                <details class="cartao-demo">
+
+                                    <summary class="btn-recibo">
+                                        Pagar com cartão
+                                    </summary>
+
+                                    <form method="post"
+                                          action="<?= $esc($url) ?>"
+                                          autocomplete="off">
+
+                                        <input type="hidden" name="csrf"
+                                            value="<?= $esc($csrfCartao) ?>">
+
+                                        <input type="hidden" name="conta_id"
+                                            value="<?= $id ?>">
+
+                                        <input type="hidden" name="aba"
+                                            value="<?= $esc($aba) ?>">
+
+                                        <p>
+                                            Simulação. Utilize apenas o cartão
+                                            de teste. Nenhum dinheiro será cobrado.
+                                        </p>
+
+                                        <label>
+                                            Forma de pagamento
+
+                                            <select name="metodo" required>
+                                                <option value="credito">Cartão de crédito</option>
+                                                <option value="debito">Cartão de débito</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            Titular fictício
+
+                                            <input name="titular"
+                                                placeholder="ALUNO TESTE"
+                                                required maxlength="40">
+                                        </label>
+
+                                        <label>
+                                            Número fictício
+
+                                            <input name="numero"
+                                                placeholder="4242 4242 4242 4242"
+                                                inputmode="numeric"
+                                                pattern="(4242 ?4242 ?4242 ?4242|4000 ?0000 ?0000 ?0002)"
+                                                maxlength="19" required>
+                                        </label>
+
+                                        <div class="cartao-demo-linha">
+
+                                            <label>
+                                                Validade
+
+                                                <input name="validade"
+                                                    placeholder="12/30"
+                                                    maxlength="5" required>
+                                            </label>
+
+                                            <label>
+                                                CVV de teste
+
+                                                <input name="cvv"
+                                                    type="password"
+                                                    inputmode="numeric"
+                                                    maxlength="3"
+                                                    placeholder="123" required>
+                                            </label>
+
+                                        </div>
+
+                                        <button type="submit" class="btn-recibo">
+                                            Simular pagamento
+                                        </button>
+
+                                    </form>
+
+                                </details>
+
+                                <?php if ($pixDisponivel): ?>
+
+                                    <?php $urlPix = $linkPix($id); ?>
+
+                                    <details class="pix-demo"
+                                        data-url="<?= $esc($urlPix) ?>">
+
+                                        <summary class="btn-recibo">
+                                            Pagar com Pix
+                                        </summary>
+
+                                        <div class="pix-conteudo">
+
+                                            <strong>Pix simulado</strong>
+
+                                            <p>Escaneie com a câmera do celular.</p>
+
+                                            <div class="pix-qr"></div>
+
+                                            <p class="pix-status" role="status">
+                                                Aguardando pagamento...
+                                            </p>
+
+                                            <a href="<?= $esc($urlPix) ?>"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+
+                                                Abrir página de pagamento
+
+                                            </a>
+
+                                            <small>
+                                                Nenhum dinheiro será cobrado.
+                                            </small>
+
+                                        </div>
+
+                                    </details>
+
+                                <?php endif; ?>
+
+                                <p class="aviso-pagamento">
+                                    Dinheiro: pagamento presencial na recepção.
+                                </p>
+
                             <?php elseif (!$paga): ?>
 
                                 <span class="aviso-pagamento">
@@ -457,6 +599,104 @@ require __DIR__ . '/../shared/sidebar.php';
 <script
     src="<?= BASE_URL ?>/assets/js/recibo-pdf.js"
     defer>
+</script>
+
+<script src="<?= BASE_URL ?>/vendor/qrcodejs/qrcode.min.js" defer></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.pix-demo').forEach(function (painel) {
+
+        let timer;
+        let versao = 0;
+
+        painel.addEventListener('toggle', function () {
+
+            clearTimeout(timer);
+
+            const atual = ++versao;
+
+            if (!painel.open) return;
+
+            const qr = painel.querySelector('.pix-qr');
+            const status = painel.querySelector('.pix-status');
+
+            const link = new URL(painel.dataset.url, location.href);
+
+            if (!qr.children.length && typeof QRCode === 'function') {
+
+                new QRCode(qr, {
+                    text: link.href,
+                    width: 240,
+                    height: 240,
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+
+            } else if (typeof QRCode !== 'function') {
+
+                qr.textContent = 'Utilize o link abaixo.';
+            }
+
+            const consulta = new URL(link.href);
+            consulta.searchParams.set('status', '1');
+
+            async function verificar() {
+
+                if (!painel.open || atual !== versao) return;
+
+                try {
+
+                    const resposta = await fetch(consulta.href, {
+                        cache: 'no-store',
+                        credentials: 'same-origin'
+                    });
+
+                    if (!painel.open || atual !== versao) return;
+
+                    if (resposta.status === 403) {
+                        status.textContent =
+                            'Link expirado. Atualize a página.';
+                        return;
+                    }
+
+                    if (!resposta.ok) throw new Error('Falha na consulta');
+
+                    const dados = await resposta.json();
+
+                    if (!painel.open || atual !== versao) return;
+
+                    if (dados.pago) {
+
+                        painel.open = false;
+
+                        const destino = new URL(location.href);
+                        destino.searchParams.set('aba', 'pagas');
+
+                        location.assign(destino.href);
+                        return;
+                    }
+
+                    if (!dados.disponivel) {
+                        status.textContent = 'Fatura indisponível.';
+                        return;
+                    }
+
+                    status.textContent = 'Aguardando pagamento...';
+
+                } catch (erro) {
+                    status.textContent = 'Reconectando...';
+                }
+
+                if (painel.open && atual === versao) {
+                    timer = setTimeout(verificar, 3000);
+                }
+            }
+
+            verificar();
+        });
+    });
+});
 </script>
 
 <?php require __DIR__ . '/../shared/footer.php'; ?>

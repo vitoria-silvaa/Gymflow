@@ -92,6 +92,75 @@ try {
         exit;
     }
 
+    if (
+        $requisicao === 'GET' &&
+        ($_GET['matricula_nova'] ?? '') === '1'
+    ) {
+
+        $nova = $_SESSION['matricula_interna_resultado'] ?? [];
+        $estado = $novoEstado();
+
+        try {
+
+            if (
+                ($nova['identidade'] ?? '') !==
+                    $empresaId . ':' . $usuarioId . ':Recepcao' ||
+
+                (int) ($nova['company_id'] ?? 0) !== $empresaId
+            ) {
+
+                throw new RecebimentoErro(
+                    'Localize a matrícula manualmente.'
+                );
+            }
+
+            $matriculaId = (int) ($nova['matricula_id'] ?? 0);
+
+            $localizado = $model->buscarAluno(
+                'matricula',
+                (string) $matriculaId
+            );
+
+            $alunoId = (int) ($nova['aluno_id'] ?? 0);
+
+            if ((int) $localizado['aluno_id'] !== $alunoId) {
+
+                throw new RecebimentoErro(
+                    'Matrícula não autorizada.'
+                );
+            }
+
+            $estado['tipo'] = 'matricula';
+            $estado['busca'] = (string) $matriculaId;
+            $estado['aluno_id'] = $alunoId;
+            $estado['matricula_id'] = $matriculaId;
+
+            $id = (int) ($nova['primeira_conta_id'] ?? 0);
+
+            $selecionada = $model->consultarConta(
+                $alunoId,
+                $matriculaId,
+                $id
+            );
+
+            $estado['conta_id'] = $id;
+            $estado['conta_matricula'] = $id;
+
+            $metodo = (string) ($nova['metodo_codigo'] ?? '');
+
+            if (isset($selecionada['metodos'][$metodo])) {
+                $estado['metodo'] = $metodo;
+            }
+
+        } catch (RecebimentoErro | CaixaFisicoErro $e) {
+
+            $estado['conta_id'] = 0;
+            $estado['erro'] = $e->getMessage();
+        }
+
+        $redirecionar($estado);
+    }
+
     if ($requisicao === 'POST') {
 
         $token = $_POST['csrf'] ?? null;
@@ -140,6 +209,8 @@ try {
 
             } elseif ($acao === 'selecionar') {
 
+                unset($estado['conta_matricula']);
+
                 $estado['conta_id'] = 0;
                 $estado['metodo'] = '';
                 $estado['referencia'] = '';
@@ -179,7 +250,9 @@ try {
 
                 if (!in_array(
                     $metodo,
-                    ['pix', 'credito', 'debito'],
+                    ((int) ($estado['conta_matricula'] ?? 0) === $id)
+                        ? ['pix', 'credito', 'debito', 'dinheiro']
+                        : ['pix', 'credito', 'debito'],
                     true
                 )) {
                     throw new RecebimentoErro(
@@ -208,10 +281,14 @@ try {
                 $estado['metodo'] = '';
                 $estado['referencia'] = '';
 
+                unset($estado['conta_matricula']);
+
                 $estado['sucesso'] =
                     'Pagamento confirmado com sucesso.';
 
             } elseif ($acao === 'voltar') {
+
+                unset($estado['conta_matricula']);
 
                 $estado['conta_id'] = 0;
                 $estado['metodo'] = '';
@@ -277,7 +354,13 @@ try {
 
                     // Dinheiro é exclusivo da aba Caixa físico.
 
-                    unset($conta['metodos']['dinheiro']);
+                    if (
+                        (int) ($estado['conta_matricula'] ?? 0) !==
+                        (int) $estado['conta_id']
+                    ) {
+
+                        unset($conta['metodos']['dinheiro']);
+                    }
 
                     if (
                         !isset(

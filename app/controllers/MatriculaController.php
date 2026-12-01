@@ -106,10 +106,251 @@ $post = $requisicao === 'POST';
 
 if (!in_array(
     $acao,
-    ['identificacao', 'filial', 'pagamento', 'sucesso'],
+    ['identificacao', 'verificacao', 'email_enviar_codigo', 'email_verificar', 'filial', 'pagamento', 'sucesso'],
     true
 )) {
     matriculaRedirecionar($rota('identificacao'));
+}
+
+/* =========================================================
+ * ENDPOINTS AJAX — VERIFICAÇÃO DE E-MAIL NA MATRÍCULA
+ * Respondem JSON e nunca renderizam HTML.
+ * ========================================================= */
+
+if ($acao === 'email_enviar_codigo' || $acao === 'email_verificar') {
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    // Somente POST é aceito nestes endpoints.
+    if (!$post) {
+        http_response_code(405);
+        echo json_encode(['ok' => false, 'erro' => 'Método não permitido.']);
+        exit;
+    }
+
+    // Validação CSRF.
+    $csrfRecebido = $_POST['csrf'] ?? '';
+
+    $dadosSessao = $_SESSION[$chave] ?? null;
+
+    if (
+        !is_array($dadosSessao) ||
+        ($dadosSessao['identidade'] ?? '') !== $identidade ||
+        ($interno && (int) ($dadosSessao['company_id'] ?? 0) !== $empresaInterna) ||
+        empty($dadosSessao['csrf']) ||
+        !is_string($csrfRecebido) ||
+        !hash_equals((string) ($dadosSessao['csrf'] ?? ''), $csrfRecebido)
+    ) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'erro' => 'Token de segurança inválido. Atualize a página.']);
+        exit;
+    }
+
+    // Para enviar código: valida o e-mail informado no POST em tempo real,
+    // sem exigir que identificacao_ok já esteja true na sessão.
+    // Para verificar código: exige identificação concluída.
+    if (empty($dadosSessao['identificacao_ok'])) {
+        http_response_code(422);
+        echo json_encode(['ok' => false, 'erro' => 'Preencha os dados pessoais antes de verificar o e-mail.']);
+        exit;
+    }
+
+    // O e-mail pode vir do POST (envio) ou da sessão (verificação).
+    $emailSessao = trim((string) ($dadosSessao['email'] ?? ''));
+
+    if ($emailSessao === '' || !filter_var($emailSessao, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(422);
+        echo json_encode(['ok' => false, 'erro' => 'Informe um e-mail válido.']);
+        exit;
+    }
+
+    /* ----- ENVIAR CÓDIGO ----- */
+
+    if ($acao === 'email_enviar_codigo') {
+
+        $agora = time();
+        $ultimoEnvio = (int) ($_SESSION['mat_email_ultimo_envio'] ?? 0);
+        $tentativasHora = (int) ($_SESSION['mat_email_tentativas_hora'] ?? 0);
+        $janelaInicio = (int) ($_SESSION['mat_email_janela_inicio'] ?? 0);
+
+        // Reseta janela de rate limiting a cada hora.
+        if ($agora - $janelaInicio > 3600) {
+            $tentativasHora = 0;
+            $janelaInicio = $agora;
+        }
+
+        // Intervalo mínimo de 60 segundos entre envios.
+        if ($agora - $ultimoEnvio < 60) {
+            $espera = 60 - ($agora - $ultimoEnvio);
+            http_response_code(429);
+            echo json_encode([
+                'ok' => false,
+                'erro' => "Aguarde {$espera}s antes de solicitar um novo código.",
+                'cooldown' => $espera
+            ]);
+            exit;
+        }
+
+        // Limite de 5 envios por hora.
+        if ($tentativasHora >= 5) {
+            http_response_code(429);
+            echo json_encode([
+                'ok' => false,
+                'erro' => 'Limite de envios atingido. Tente novamente em alguns minutos.'
+            ]);
+            exit;
+        }
+
+        // Verifica rate limit adicional por IP antes de chamar a API externa.
+        require_once __DIR__ . '/../helpers/brevo-email.php';
+
+        $bloqueioIp = brevoVerificarRateLimitPorIp();
+
+        if ($bloqueioIp !== null) {
+            http_response_code(429);
+            echo json_encode([
+                'ok' => false,
+                'erro' => $bloqueioIp['erro'],
+                'cooldown' => $bloqueioIp['cooldown'] ?? 60,
+            ]);
+            exit;
+        }
+
+        // Gera código de 6 dígitos e armazena apenas o hash na sessão.
+        $codigo = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $codigoHash = password_hash($codigo, PASSWORD_BCRYPT, ['cost' => 10]);
+
+        $_SESSION['mat_email_codigo_hash'] = $codigoHash;
+        $_SESSION['mat_email_destino'] = $emailSessao;
+        $_SESSION['mat_email_fluxo'] = $dadosSessao['csrf'];
+        $_SESSION['mat_email_expira'] = $agora + 300; // 5 minutos
+        $_SESSION['mat_email_tentativas_validacao'] = 0;
+        $_SESSION['mat_email_ultimo_envio'] = $agora;
+        $_SESSION['mat_email_tentativas_hora'] = $tentativasHora + 1;
+        $_SESSION['mat_email_janela_inicio'] = $janelaInicio;
+
+        // Monta corpo do e-mail em HTML e texto simples.
+        $codigoHtml = htmlspecialchars($codigo, ENT_QUOTES, 'UTF-8');
+
+        $htmlBody = '<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#ffffff;padding:40px 20px;text-align:center;">'
+            . '<div style="background:#151515;border-radius:12px;padding:30px;max-width:480px;margin:0 auto;">'
+            . '<h2 style="margin:0 0 10px;color:#ffb000;">GymFlow</h2>'
+            . '<p style="margin:0 0 20px;color:#c0c0c0;">Use este código para verificar seu e-mail:</p>'
+            . '<div style="font-size:36px;font-weight:700;letter-spacing:8px;color:#ffb000;margin:20px 0;">'
+            . $codigoHtml . '</div>'
+            . '<p style="margin:20px 0 0;color:#999999;font-size:13px;">'
+            . 'Este código expira em 5 minutos. Se você não solicitou, ignore este e-mail.</p>'
+            . '</div></div>';
+
+        $textBody = "Seu código de verificação GymFlow é: {$codigo}\n\nEste código expira em 5 minutos.";
+
+        // Envia via API REST da Brevo (cURL).
+        $resultado = brevoEnviarEmailTransacional(
+            $emailSessao,
+            'Código de verificação - GymFlow',
+            $htmlBody,
+            $textBody
+        );
+
+        if (!$resultado['ok']) {
+            unset($_SESSION['mat_email_codigo_hash'], $_SESSION['mat_email_fluxo']);
+            http_response_code(500);
+            echo json_encode([
+                'ok' => false,
+                'erro' => $resultado['erro'] ?? 'Não foi possível enviar o código. Tente novamente.',
+            ]);
+            exit;
+        }
+
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    /* ----- VERIFICAR CÓDIGO ----- */
+
+    if ($acao === 'email_verificar') {
+
+        $codigoInformado = trim($_POST['codigo'] ?? '');
+
+        if ($codigoInformado === '' || !preg_match('/^[0-9]{6}$/', $codigoInformado)) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'erro' => 'Informe um código válido de 6 dígitos.']);
+            exit;
+        }
+
+        // Verifica se há hash de código pendente na sessão.
+        if (empty($_SESSION['mat_email_codigo_hash'])) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'erro' => 'Nenhum código pendente. Solicite um novo.']);
+            exit;
+        }
+
+        // Confere se o e-mail da sessão ainda corresponde.
+        if (($_SESSION['mat_email_destino'] ?? '') !== $emailSessao ||
+            ($_SESSION['mat_email_fluxo'] ?? '') !== $dadosSessao['csrf']) {
+            unset(
+                $_SESSION['mat_email_codigo_hash'],
+                $_SESSION['mat_email_destino'],
+                $_SESSION['mat_email_expira']
+            );
+
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'erro' => 'O e-mail foi alterado. Solicite um novo código.']);
+            exit;
+        }
+
+        // Verifica expiração.
+        if (time() > (int) ($_SESSION['mat_email_expira'] ?? 0)) {
+            unset(
+                $_SESSION['mat_email_codigo_hash'],
+                $_SESSION['mat_email_destino'],
+                $_SESSION['mat_email_expira']
+            );
+
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'erro' => 'Código expirado. Solicite um novo.']);
+            exit;
+        }
+
+        // Limite de tentativas de validação: 5.
+        $tentativasVal = (int) ($_SESSION['mat_email_tentativas_validacao'] ?? 0);
+        $tentativasVal++;
+        $_SESSION['mat_email_tentativas_validacao'] = $tentativasVal;
+
+        if ($tentativasVal > 5) {
+            unset(
+                $_SESSION['mat_email_codigo_hash'],
+                $_SESSION['mat_email_destino'],
+                $_SESSION['mat_email_expira']
+            );
+
+            http_response_code(429);
+            echo json_encode(['ok' => false, 'erro' => 'Muitas tentativas incorretas. Solicite um novo código.']);
+            exit;
+        }
+
+        // Compara o código informado com o hash armazenado usando password_verify.
+        if (!password_verify($codigoInformado, $_SESSION['mat_email_codigo_hash'])) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'erro' => 'Código incorreto.']);
+            exit;
+        }
+
+        // Código válido: marca verificação como concluída.
+        unset(
+            $_SESSION['mat_email_codigo_hash'],
+            $_SESSION['mat_email_destino'],
+            $_SESSION['mat_email_expira'],
+            $_SESSION['mat_email_tentativas_validacao']
+        );
+
+        $dadosSessao['verificacao_ok'] = true;
+        $dadosSessao['email_verificado'] = $emailSessao;
+        $_SESSION[$chave] = $dadosSessao;
+
+        echo json_encode(['ok' => true]);
+        exit;
+    }
 }
 
 $erro = '';
@@ -192,6 +433,108 @@ try {
         $config = $interno
             ? []
             : $model->configuracao();
+
+        header('Cache-Control: no-store, private');
+        header('Referrer-Policy: no-referrer');
+
+        $pagamentoConfirmado = false;
+        $pixUrl = '';
+
+        $demoArquivo = __DIR__ . '/../../config/pagamentos-demo.local.php';
+
+        $demo = is_file($demoArquivo) &&
+            (require $demoArquivo) === true;
+
+        $chaveArquivo = __DIR__ . '/../../config/pix-demo.local.php';
+
+        $chavePix = $demo && is_file($chaveArquivo)
+            ? require $chaveArquivo
+            : '';
+
+        $stmt = $pdo->prepare("
+            SELECT c.id, c.status, c.pago_em,
+                   c.forma_pagamento,
+                   u.id AS usuario_aluno
+
+            FROM contas c
+
+            JOIN matriculas m
+                ON m.id = c.matricula_id
+                AND m.aluno_id = c.aluno_id
+
+            JOIN alunos a ON a.id = c.aluno_id
+
+            JOIN filiais f ON f.id = m.filial_id
+
+            JOIN filiais fa ON fa.id = a.filial_id
+                AND fa.company_id = f.company_id
+
+            JOIN planos p ON p.id = m.plano_id
+                AND p.company_id = f.company_id
+
+            JOIN users u ON u.aluno_id = a.id
+                AND u.company_id = f.company_id
+                AND u.role = 'Aluno'
+
+            WHERE c.id = ?
+                AND m.id = ?
+                AND a.id = ?
+                AND f.id = ?
+                AND f.company_id = ?
+
+            LIMIT 2
+        ");
+
+        $stmt->execute([
+            (int) ($resultado['primeira_conta_id'] ?? 0),
+            (int) $resultado['matricula_id'],
+            (int) $resultado['aluno_id'],
+            (int) $resultado['filial_id'],
+            $company_id
+        ]);
+
+        $linhas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if (count($linhas) === 1) {
+
+            $c = $linhas[0];
+
+            $pagamentoConfirmado =
+                $c['status'] === 'Pago' &&
+                $c['pago_em'] !== null;
+
+            if ($pagamentoConfirmado) {
+
+                $resultado['metodo'] = $c['forma_pagamento'];
+
+            } elseif (
+                ($resultado['metodo_codigo'] ?? '') === 'pix' &&
+                in_array(
+                    $c['status'],
+                    ['Aberto', 'Atrasado', 'Vencido'],
+                    true
+                ) &&
+                $c['pago_em'] === null &&
+                is_string($chavePix) &&
+                preg_match('/^[a-f0-9]{64}$/D', $chavePix)
+            ) {
+
+                $dadosPix = implode('.', [
+                    $company_id,
+                    (int) $c['usuario_aluno'],
+                    (int) $resultado['aluno_id'],
+                    (int) $c['id'],
+                    time() + 900
+                ]);
+
+                $tokenPix = $dadosPix . '.' .
+                    hash_hmac('sha256', $dadosPix, $chavePix);
+
+                $pixUrl = BASE_URL .
+                    '/app/controllers/PixSimuladoController.php?token=' .
+                    rawurlencode($tokenPix);
+            }
+        }
 
         require __DIR__ . '/../views/matricula/sucesso.php';
 
@@ -391,11 +734,23 @@ try {
         $salvar($dados);
     }
 
-    if (
-        $acao !== 'identificacao' &&
-        empty($dados['identificacao_ok'])
-    ) {
-        matriculaRedirecionar($rota('identificacao'));
+    if (in_array($acao, ['verificacao', 'filial', 'pagamento'], true)) {
+
+        if (empty($dados['identificacao_ok'])) {
+            matriculaRedirecionar($rota('identificacao'));
+        }
+
+        $verificado = !empty($dados['verificacao_ok']) &&
+            !empty($dados['email']) &&
+            ($dados['email_verificado'] ?? '') === $dados['email'];
+
+        if (!$verificado && $acao !== 'verificacao') {
+            matriculaRedirecionar($rota('verificacao'));
+        }
+
+        if ($verificado && $acao === 'verificacao') {
+            matriculaRedirecionar($rota('filial'));
+        }
     }
 
     // Identificação.
@@ -497,13 +852,19 @@ try {
                 $dados['filial_id'] =
                     (int) $existente['filial_id'];
 
+                $dados['email'] = $existente['email_acesso'];
                 $dados['identificacao_ok'] = true;
+                $dados['csrf'] = bin2hex(random_bytes(32));
 
-                unset($dados['oferta']);
+                unset(
+                    $dados['verificacao_ok'],
+                    $dados['email_verificado'],
+                    $dados['oferta']
+                );
 
                 $salvar($dados);
 
-                matriculaRedirecionar($rota('filial'));
+                matriculaRedirecionar($rota('verificacao'));
 
             } catch (MatriculaErro $e) {
 
@@ -569,10 +930,16 @@ try {
 
                         $dados['senha_hash'] = $hash;
                         $dados['identificacao_ok'] = true;
+                        $dados['csrf'] = bin2hex(random_bytes(32));
+
+                        unset(
+                            $dados['verificacao_ok'],
+                            $dados['email_verificado']
+                        );
 
                         $salvar($dados);
 
-                        matriculaRedirecionar($rota('filial'));
+                        matriculaRedirecionar($rota('verificacao'));
 
                     } catch (MatriculaErro $e) {
 

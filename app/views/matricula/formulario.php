@@ -32,7 +32,9 @@ $subtitulos = [
         'Confira os dados e o valor antes de finalizar.',
 
     'sucesso' =>
-        'A matrícula foi registrada e aguarda a confirmação do pagamento.'
+        !empty($pagamentoConfirmado)
+            ? 'Pagamento confirmado. Matrícula ativada.'
+            : 'A matrícula foi registrada e aguarda a confirmação do pagamento.'
 ];
 
 $tituloPagina = $interno
@@ -100,11 +102,16 @@ $campo = static function (
 
     ?>
 
+    <?php
+    // Se 'id' foi passado nos atributos, usa-o; caso contrário, usa o nome do campo.
+    $campoId = $atributos['id'] ?? $nome;
+    ?>
+
     <div class="<?= $h($classes['grupo']) ?>">
 
         <label
             class="<?= $h($classes['label']) ?>"
-            for="<?= $h($nome) ?>">
+            for="<?= $h($campoId) ?>">
 
             <?= $h($label) ?>
 
@@ -112,7 +119,7 @@ $campo = static function (
 
         <input
             class="<?= $h($classes['campo']) ?>"
-            id="<?= $h($nome) ?>"
+            id="<?= $h($campoId) ?>"
             name="<?= $h($nome) ?>"
             type="<?= $h($tipo) ?>"
             value="<?= $h($valor) ?>"
@@ -123,6 +130,8 @@ $campo = static function (
                 : '' ?>
 
             <?php foreach ($atributos as $atributo => $v): ?>
+
+                <?php if ($atributo === 'id') continue; ?>
 
                 <?= $h($atributo) ?><?= $v === true
                     ? ''
@@ -506,9 +515,15 @@ if ($interno) {
                                 [
                                     'required' => true,
                                     'maxlength' => 100,
-                                    'autocomplete' => 'email'
+                                    'autocomplete' => 'email',
+                                    'id' => 'matEmailCampo'
                                 ]
                             );
+
+                            ?>
+
+
+                            <?php
 
                             $campo(
                                 'telefone',
@@ -796,16 +811,14 @@ if ($interno) {
 
                         <?php if ($interno): ?>
 
-                            O pagamento deverá ser realizado
-                            na conta bancária ou na maquininha
-                            da academia e confirmado no módulo
-                            Recebimentos.
+                            Cartão: confirme o pagamento na maquininha.
+                            Pix: utilize o QR Code demonstrativo, se disponível.
+                            Dinheiro: confirme o recebimento presencial.
 
                         <?php else: ?>
 
-                            Após registrar a matrícula, entre
-                            em contato com a recepção para
-                            receber as instruções de Pix.
+                            Após registrar a matrícula, siga as instruções
+                            de pagamento. Para dinheiro, procure a recepção.
 
                         <?php endif; ?>
 
@@ -862,7 +875,7 @@ if ($interno) {
                         $resultado['metodo'] ?? 'Pix',
 
                     'Situação' =>
-                        'Aguardando pagamento'
+                        !empty($pagamentoConfirmado) ? 'Pagamento confirmado' : 'Aguardando pagamento'
                 ];
 
                 ?>
@@ -883,20 +896,31 @@ if ($interno) {
 
                 </ul>
 
-                <?php if ($interno): ?>
+                <?php if (!empty($pixUrl) && empty($pagamentoConfirmado)): ?>
+
+                    <?php require __DIR__ . '/pix.php'; ?>
+
+                <?php elseif (!empty($pagamentoConfirmado)): ?>
+
+                    <p class="matricula-nota" role="status">
+                        Pagamento confirmado com sucesso.
+                        Matrícula ativa.
+                    </p>
+
+                <?php elseif ($interno): ?>
 
                     <p class="matricula-nota">
-                        Utilize o número da matrícula para
-                        localizar a cobrança no módulo
-                        Recebimentos.
+                        Confirme o recebimento apenas após
+                        verificar o pagamento.
                     </p>
 
                 <?php else: ?>
 
                     <p class="matricula-nota">
 
-                        Entre em contato com a recepção da
-                        unidade e informe o número da matrícula.
+                        Acesse o Portal do Aluno para pagar com
+                        cartão ou Pix, quando disponíveis.
+                        Para dinheiro, procure a recepção.
 
                     </p>
 
@@ -920,23 +944,29 @@ if ($interno) {
 
                         <a
                             class="<?= $h($classes['secundario']) ?>"
-                            href="<?= $h($urlAlunos) ?>">
+                            href="<?= $h(!empty($resultado['lead_id']) ? $urlCrm : $urlAlunos) ?>">
 
-                            Voltar aos alunos
+                            <?= !empty($resultado['lead_id'])
+                                ? 'Voltar ao CRM'
+                                : 'Voltar aos alunos' ?>
 
                         </a>
 
-                        <?php if ($roleMatricula === 'Recepcao'): ?>
+                        <?php if ($roleMatricula === 'Recepcao' && empty($pagamentoConfirmado) && empty($pixUrl)): ?>
 
                             <a
                                 class="<?= $h($classes['principal']) ?>"
-                                href="<?= BASE_URL ?>/app/controllers/RecebimentoController.php">
+                                href="<?= BASE_URL ?>/app/controllers/RecebimentoController.php?matricula_nova=1">
 
-                                Ir para recebimentos
+                                <?= match ($resultado['metodo_codigo'] ?? '') {
+                                    'credito', 'debito' => 'Confirmar na maquininha',
+                                    'dinheiro' => 'Confirmar em dinheiro',
+                                    default => 'Confirmar recebimento'
+                                } ?>
 
                             </a>
 
-                        <?php else: ?>
+                        <?php elseif ($roleMatricula !== 'Recepcao'): ?>
 
                             <a
                                 class="<?= $h($classes['principal']) ?>"
@@ -1042,6 +1072,7 @@ if ($interno) {
         });
 
     }
+
 
 })();
 </script>

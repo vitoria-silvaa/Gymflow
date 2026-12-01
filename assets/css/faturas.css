@@ -1,4 +1,4 @@
-﻿/* ============================================
+/* ============================================
    GYMFLOW - MINHAS FATURAS
    assets/css/faturas.css
 ============================================ */
@@ -700,4 +700,137 @@
 
         transition: none !important;
     }
+}
+
+
+/* FORMULARIO DE PAGAMENTO SIMULADO */
+
+.faturas-page .cartao-demo {
+    width: 100%;
+    min-width: 0;
+}
+
+.faturas-page .cartao-demo summary {
+    list-style: none;
+    box-sizing: border-box;
+}
+
+.faturas-page .cartao-demo summary::-webkit-details-marker {
+    display: none;
+}
+
+.faturas-page .cartao-demo form {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--ft-superficie);
+    border: 1px solid var(--ft-borda);
+    border-radius: 10px;
+}
+
+.faturas-page .cartao-demo label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ft-texto);
+}
+
+.faturas-page .cartao-demo input,
+.faturas-page .cartao-demo select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--ft-borda);
+    border-radius: 7px;
+    background: var(--ft-card);
+    color: var(--ft-texto);
+    font: inherit;
+}
+
+.faturas-page .cartao-demo input:focus,
+.faturas-page .cartao-demo select:focus {
+    outline: 2px solid var(--ft-destaque);
+    outline-offset: 1px;
+}
+
+.faturas-page .cartao-demo-linha {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.faturas-page .cartao-demo p {
+    margin: 0;
+    color: var(--ft-suave);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.faturas-page .cartao-demo + .aviso-pagamento {
+    margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+    .faturas-page .cartao-demo-linha {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* PIX SIMULADO */
+
+.faturas-page .pix-demo {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.faturas-page .pix-demo summary {
+    list-style: none;
+    box-sizing: border-box;
+}
+
+.pix-demo summary::-webkit-details-marker {
+    display: none;
+}
+
+.pix-conteudo {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    border: 1px solid var(--ft-borda);
+    border-radius: 9px;
+    background: var(--ft-superficie);
+    color: var(--ft-texto);
+    text-align: center;
+}
+
+.pix-qr {
+    padding: 16px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 8px;
+    color: #111;
+}
+
+.pix-qr img,
+.pix-qr canvas {
+    max-width: 100%;
+    height: auto;
+    margin: auto;
+}
+
+.pix-conteudo a {
+    color: var(--ft-legivel);
+    font-weight: 600;
+}
+
+.pix-status,
+.pix-conteudo small {
+    font-size: 13px;
+    color: var(--ft-suave);
 }

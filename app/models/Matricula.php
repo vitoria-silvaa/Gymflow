@@ -221,7 +221,12 @@ final class MatriculaModel
 
     public function metodos(): array
     {
-        return $this->interno()
+        $arquivo = __DIR__ . '/../../config/pagamentos-demo.local.php';
+
+        $demo = is_file($arquivo) &&
+            (require $arquivo) === true;
+
+        return ($this->interno() || $demo)
             ? [
                 'pix' => 'Pix',
                 'credito' => 'Cartão de crédito',
@@ -581,7 +586,7 @@ final class MatriculaModel
         }
 
         $usuarios = $this->consultar(
-            "SELECT id FROM users
+            "SELECT id, email FROM users
              WHERE aluno_id = ?
                AND company_id = ?
                AND role = 'Aluno'
@@ -593,6 +598,19 @@ final class MatriculaModel
         if (count($usuarios) !== 1) {
             throw new MatriculaErro(
                 'O acesso do aluno precisa ser regularizado pelo administrador.'
+            );
+        }
+
+        $aluno['email_acesso'] =
+            trim((string) $usuarios[0]['email']);
+
+        if (!filter_var(
+            $aluno['email_acesso'],
+            FILTER_VALIDATE_EMAIL
+        )) {
+
+            throw new MatriculaErro(
+                'O e-mail do aluno precisa ser regularizado.'
             );
         }
 
@@ -754,6 +772,17 @@ final class MatriculaModel
             );
         }
 
+        if (
+            empty($dados['verificacao_ok']) ||
+            empty($dados['email']) ||
+            ($dados['email_verificado'] ?? '') !== $dados['email']
+        ) {
+
+            throw new MatriculaErro(
+                'Verifique o e-mail antes de concluir a matrícula.'
+            );
+        }
+
         $d = [];
         $hash = '';
 
@@ -856,6 +885,16 @@ final class MatriculaModel
                 ) {
                     throw new MatriculaErro(
                         'A matrícula deve utilizar a unidade atual do aluno.'
+                    );
+                }
+
+                if (
+                    $existente['email_acesso'] !==
+                    $dados['email_verificado']
+                ) {
+
+                    throw new MatriculaErro(
+                        'O e-mail do aluno mudou. Reinicie a matrícula.'
                     );
                 }
 
@@ -1025,6 +1064,8 @@ final class MatriculaModel
                 'filial_telefone' => $filial['telefone'],
                 'total' => $c['total'],
                 'primeira_parcela' => $c['parcelas'][0],
+                'primeira_conta_id' => $primeira,
+                'metodo_codigo' => $metodo,
                 'metodo' => $this->metodos()[$metodo],
                 'status' => 'pendente'
             ];

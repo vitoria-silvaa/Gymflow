@@ -131,6 +131,116 @@ elseif ($acao === 'minhas_medidas') {
 
 elseif ($acao === 'faturas') {
 
+    header('Cache-Control: no-store, private');
+
+    $configDemo = __DIR__ . '/../../config/pagamentos-demo.local.php';
+
+    $demoCartao = is_file($configDemo) &&
+        (require $configDemo) === true &&
+        (int) ($_SESSION['company_id'] ?? 0) > 0;
+
+    $configPix = __DIR__ . '/../../config/pix-demo.local.php';
+
+    $chavePix = $demoCartao && is_file($configPix)
+        ? require $configPix
+        : '';
+
+    $pixDisponivel = is_string($chavePix) &&
+        preg_match('/^[a-f0-9]{64}$/D', $chavePix);
+
+    $linkPix = static function (int $id) use ($chavePix): string {
+
+        $dados = implode('.', [
+            (int) $_SESSION['company_id'],
+            (int) $_SESSION['usuario_id'],
+            (int) $_SESSION['aluno_id'],
+            $id,
+            time() + 900
+        ]);
+
+        $token = $dados . '.' .
+            hash_hmac('sha256', $dados, $chavePix);
+
+        return BASE_URL .
+            '/app/controllers/PixSimuladoController.php?token=' .
+            rawurlencode($token);
+    };
+
+    header('Referrer-Policy: no-referrer');
+
+    $_SESSION['csrf_cartao'] ??= bin2hex(random_bytes(32));
+    $csrfCartao = $_SESSION['csrf_cartao'];
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+
+        $texto = static fn($v) => is_string($v) ? trim($v) : '';
+
+        $retorno = $texto($_POST['aba'] ?? '');
+        $retorno = in_array($retorno, ['vencer','atraso'], true)
+            ? $retorno : 'vencer';
+
+        try {
+            if (!$demoCartao ||
+                !hash_equals($csrfCartao, $texto($_POST['csrf'] ?? ''))) {
+                throw new DomainException('Operação não autorizada.');
+            }
+
+            $conta_id = filter_var($_POST['conta_id'] ?? null,
+                FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            $metodo = $texto($_POST['metodo'] ?? '');
+
+            if (!$conta_id || !in_array($metodo, ['credito','debito'], true)) {
+                throw new DomainException('Selecione uma fatura e um método válidos.');
+            }
+
+            $numero = preg_replace('/\s+/', '', $texto($_POST['numero'] ?? ''));
+
+            if ($numero !== '4242424242424242' ||
+                strtoupper($texto($_POST['titular'] ?? '')) !== 'ALUNO TESTE' ||
+                $texto($_POST['validade'] ?? '') !== '12/30' ||
+                $texto($_POST['cvv'] ?? '') !== '123') {
+                throw new DomainException('Cartão de teste recusado.');
+            }
+
+            $operacao = 'simular_cartao';
+
+            require __DIR__ . '/../models/Pagamento.php';
+
+            $_SESSION['cartao_flash'] = [
+                'ok' => true,
+                'texto' => 'Pagamento simulado aprovado. Fatura quitada.'
+            ];
+
+            $retorno = 'pagas';
+
+        } catch (DomainException $e) {
+
+            $_SESSION['cartao_flash'] = [
+                'ok' => false,
+                'texto' => $e->getMessage()
+            ];
+
+        } catch (Throwable $e) {
+
+            error_log('[GymFlow][CartaoDemo] ' .
+                get_class($e) . ' | ' . $e->getCode());
+
+            $_SESSION['cartao_flash'] = [
+                'ok' => false,
+                'texto' => 'Não foi possível confirmar o pagamento.'
+            ];
+        }
+
+        header('Location: ' . $baseUrl .
+            '?acao=faturas&aba=' . $retorno, true, 303);
+
+        exit;
+    }
+
+    $cartaoFlash = $_SESSION['cartao_flash'] ?? null;
+    unset($_SESSION['cartao_flash']);
+
     $operacao = 'listar_faturas_aluno';
 
     require __DIR__ . '/../models/Financeiro.php';

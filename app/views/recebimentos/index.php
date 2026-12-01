@@ -623,7 +623,9 @@ include __DIR__ . '/../shared/sidebar.php';
 
         texto.textContent = dinheiro
             ? 'Confirmo que recebi e conferi o valor integral em dinheiro.'
-            : 'Confirmo que verifiquei o recebimento integral na conta bancária ou na maquininha da academia.';
+            : (pix
+                ? 'Confirmo que verifiquei o recebimento via Pix.'
+                : 'Confirmo que o cartão foi aprovado na maquininha pelo valor integral.');
     }
 
     metodo.addEventListener('change', function () {

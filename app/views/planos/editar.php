@@ -34,7 +34,7 @@ include __DIR__ . '/../shared/sidebar.php';
     <?php if (!empty($erro)): ?>
 
         <div class="ui-alerta-erro-box">
-            ⚠️ <?= htmlspecialchars($erro); ?>
+            <?= htmlspecialchars($erro); ?>
         </div>
 
     <?php endif; ?>
