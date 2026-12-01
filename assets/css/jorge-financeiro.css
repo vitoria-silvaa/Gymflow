@@ -1,18 +1,23 @@
-/* ==========================================================================
-   GYMFLOW - MÓDULO FINANCEIRO, FLUXO DE CAIXA & CRM
-   Estilizado por: Jorge
-   Arquivo: jorge-financeiro.css
-   ========================================================================== */
+/* ==========================================
+   GYMFLOW - FINANCEIRO, FLUXO, CRM E PLANOS
+========================================== */
+
+/* 1. VARIÁVEIS */
 
 :root {
-    --fin-primary: #10b981;
-    --fin-primary-dark: #059669;
-    --fin-primary-light: #ecfdf5;
-    --fin-primary-border: #a7f3d0;
+    --fin-primary: var(--cor-primaria);
+    --fin-primary-hover: var(--cor-primaria-hover);
+    --fin-primary-dark: var(--cor-primaria-hover);
+
+    --fin-primary-light: color-mix(in srgb, var(--fin-primary) 10%, var(--ui-fundo-card));
+    --fin-primary-border: color-mix(in srgb, var(--fin-primary) 28%, var(--ui-fundo-card));
+
+    --fin-success: var(--cor-sucesso);
+    --fin-success-light: var(--cor-sucesso-fundo);
 
     --fin-danger: #ef4444;
-    --fin-danger-dark: #dc2626;
-    --fin-danger-light: #fef2f2;
+    --fin-danger-dark: var(--cor-perigo);
+    --fin-danger-light: var(--cor-perigo-fundo);
     --fin-danger-border: #fecaca;
 
     --fin-warning: #f59e0b;
@@ -30,43 +35,74 @@
     --fin-purple-light: #f5f3ff;
     --fin-purple-border: #ddd6fe;
 
-    --fin-bg-card: #ffffff;
-    --fin-bg-main: #f8fafc;
-    --fin-border-color: #e2e8f0;
-    --fin-border-light: #f1f5f9;
+    --fin-bg-card: var(--ui-fundo-card);
+    --fin-bg-main: var(--ui-fundo-pagina);
 
-    --fin-text-main: #111827;
-    --fin-text-muted: #64748b;
-    --fin-text-light: #94a3b8;
+    --fin-border-color: var(--ui-borda);
+    --fin-border-light: var(--cor-superficie-secundaria);
 
-    --fin-radius-sm: 6px;
-    --fin-radius-md: 10px;
-    --fin-radius-lg: 14px;
+    --fin-text-main: var(--ui-texto);
+    --fin-text-muted: var(--ui-texto-suave);
+    --fin-text-light: var(--cor-texto-discreto);
+
+    --fin-radius-sm: var(--ui-raio-sm);
+    --fin-radius-md: var(--ui-raio-md);
+    --fin-radius-lg: var(--ui-raio-lg);
     --fin-radius-full: 9999px;
 
-    --fin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --fin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-    --fin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-    --fin-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --fin-shadow-sm: var(--ui-sombra-card);
+    --fin-shadow-md: var(--ui-sombra-hover);
+    --fin-shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.08);
+
+    --fin-transition: all var(--ui-transicao);
 }
 
-/* ==========================================================================
-   ESTRUTURA GERAL DAS PÁGINAS
-   ========================================================================== */
+/* Cores complementares do tema escuro */
+
+:root[data-theme="dark"] {
+    --fin-primary-dark: color-mix(in srgb, var(--fin-primary) 35%, #ffffff);
+
+    --fin-success: #4ade80;
+    --fin-success-light: #15372a;
+
+    --fin-danger-dark: #f87171;
+    --fin-danger-light: #3f2027;
+    --fin-danger-border: #7f3540;
+
+    --fin-warning-dark: #fbbf24;
+    --fin-warning-light: #3d301c;
+    --fin-warning-border: #785a25;
+
+    --fin-info: #38bdf8;
+    --fin-info-dark: #7dd3fc;
+    --fin-info-light: #173348;
+    --fin-info-border: #285774;
+
+    --fin-purple-dark: #c4b5fd;
+    --fin-purple-light: #302747;
+    --fin-purple-border: #554178;
+
+    --fin-border-light: var(--ui-borda);
+}
+
+/* 2. ESTRUTURA DAS PÁGINAS */
 
 .financeiro-page,
 .fluxo-page,
 .crm-page {
     box-sizing: border-box;
-    padding: 24px 32px;
+    width: 100%;
+    min-width: 0;
+    padding: 30px 32px 45px;
     color: var(--fin-text-main);
+    font-family: inherit;
+    font-size: 15px;
 }
 
-/* CABEÇALHO DA PÁGINA */
 .fin-page-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
     margin-bottom: 28px;
@@ -78,31 +114,32 @@
 .financeiro-page h1,
 .fluxo-page h1,
 .crm-page h1 {
-    font-size: 26px;
-    font-weight: 700;
+    margin: 0 0 7px;
     color: var(--fin-text-main);
-    margin: 0 0 6px 0;
-    letter-spacing: -0.02em;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
 }
 
 .fin-header-info p,
 .financeiro-page > p,
 .fluxo-page > p,
 .crm-page > p {
+    margin: 0;
     color: var(--fin-text-muted);
     font-size: 14px;
-    margin: 0;
+    line-height: 1.5;
 }
 
 .fin-header-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
-/* ==========================================================================
-   CARDS DE MÉTRICAS (FINANCEIRO & FLUXO DE CAIXA)
-   ========================================================================== */
+/* 3. INDICADORES FINANCEIROS */
 
 .fin-metrics-grid {
     display: grid;
@@ -112,31 +149,33 @@
 }
 
 .fin-metric-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px 24px;
+    overflow: hidden;
     background-color: var(--fin-bg-card);
     border: 1px solid var(--fin-border-color);
     border-radius: var(--fin-radius-md);
-    padding: 22px 24px;
     box-shadow: var(--fin-shadow-sm);
     transition: var(--fin-transition);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
 }
 
-.fin-metric-card:hover {
-    transform: translateY(-3px);
+.fin-metric-card:hover,
+.crm-lead-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cor-borda-forte);
     box-shadow: var(--fin-shadow-md);
-    border-color: #cbd5e1;
 }
 
 .fin-metric-card::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    height: 4px;
+    height: 3px;
     background-color: var(--fin-border-color);
 }
 
@@ -158,28 +197,30 @@
 
 .fin-metric-top {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 12px;
 }
 
 .fin-metric-label {
+    color: var(--fin-text-muted);
     font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--fin-text-muted);
+    text-transform: uppercase;
 }
 
 .fin-metric-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--fin-radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--fin-radius-sm);
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .fin-metric-card.success .fin-metric-icon {
@@ -203,11 +244,12 @@
 }
 
 .fin-metric-value {
+    margin: 0 0 6px;
+    color: var(--fin-text-main);
     font-size: 26px;
     font-weight: 700;
-    color: var(--fin-text-main);
-    margin: 0 0 6px 0;
-    letter-spacing: -0.02em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
 .fin-metric-card.success .fin-metric-value {
@@ -219,17 +261,16 @@
 }
 
 .fin-metric-subtext {
-    font-size: 13px;
-    color: var(--fin-text-muted);
-    margin: 0;
     display: flex;
     align-items: center;
     gap: 6px;
+    margin: 0;
+    color: var(--fin-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
-/* ==========================================================================
-   BOTÕES E AÇÕES
-   ========================================================================== */
+/* 4. BOTÕES */
 
 .fin-btn {
     display: inline-flex;
@@ -237,35 +278,38 @@
     justify-content: center;
     gap: 8px;
     padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: var(--fin-radius-sm);
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    border-radius: var(--fin-radius-sm);
-    border: 1px solid transparent;
-    cursor: pointer;
-    text-decoration: none;
-    transition: var(--fin-transition);
     line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--fin-transition);
 }
 
 .fin-btn-primary {
     background-color: var(--fin-primary);
-    color: #ffffff !important;
+    color: var(--cor-sobre-primaria) !important;
 }
 
 .fin-btn-primary:hover {
     background-color: var(--fin-primary-hover);
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    color: var(--cor-sobre-primaria) !important;
+    filter: brightness(0.96);
 }
 
 .fin-btn-secondary {
-    background-color: #ffffff;
+    background-color: var(--fin-bg-card);
     color: var(--fin-text-main) !important;
     border-color: var(--fin-border-color);
 }
 
 .fin-btn-secondary:hover {
-    background-color: #f1f5f9;
-    border-color: #cbd5e1;
+    background-color: var(--fin-bg-main);
+    color: var(--fin-text-main) !important;
+    border-color: var(--cor-borda-forte);
 }
 
 .fin-btn-danger {
@@ -274,31 +318,37 @@
 }
 
 .fin-btn-danger:hover {
-    background-color: var(--fin-danger-dark);
+    background-color: #dc2626;
+    color: #ffffff !important;
 }
 
 .fin-btn-sm {
     padding: 6px 12px;
-    font-size: 13px;
     border-radius: 5px;
+    font-size: 13px;
 }
 
-/* TABS DE PERÍODO (FLUXO DE CAIXA) */
+/* 5. ABAS DE PERÍODO */
+
 .fin-tabs-container {
     display: inline-flex;
-    background-color: #f1f5f9;
-    padding: 4px;
-    border-radius: var(--fin-radius-sm);
+    align-items: center;
+    flex-wrap: wrap;
     gap: 4px;
+    padding: 4px;
+    background-color: var(--cor-superficie-secundaria);
+    border-radius: var(--fin-radius-sm);
 }
 
 .fin-tab-item {
+    display: inline-flex;
+    align-items: center;
     padding: 8px 16px;
+    color: var(--fin-text-muted);
+    border-radius: 5px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--fin-text-muted);
     text-decoration: none;
-    border-radius: 5px;
     transition: var(--fin-transition);
 }
 
@@ -307,38 +357,38 @@
 }
 
 .fin-tab-item.active {
-    background-color: #ffffff;
+    background-color: var(--fin-bg-card);
     color: var(--fin-primary-dark);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--fin-shadow-sm);
 }
 
-/* ==========================================================================
-   TABELAS MODERNAS (FINANCEIRO & FLUXO DE CAIXA)
-   ========================================================================== */
+/* 6. TABELAS */
 
 .fin-table-card {
+    overflow: hidden;
+    margin-bottom: 30px;
     background-color: var(--fin-bg-card);
     border: 1px solid var(--fin-border-color);
     border-radius: var(--fin-radius-md);
     box-shadow: var(--fin-shadow-sm);
-    overflow: hidden;
-    margin-bottom: 30px;
 }
 
 .fin-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
     padding: 18px 24px;
     border-bottom: 1px solid var(--fin-border-color);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 
 .fin-table-header h2,
 .fin-table-header h3 {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--fin-text-main);
     margin: 0;
+    color: var(--fin-text-main);
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .fin-table-responsive {
@@ -349,41 +399,50 @@
 .fin-table {
     width: 100%;
     border-collapse: collapse;
+    background-color: var(--fin-bg-card);
+    color: var(--fin-text-main);
     font-size: 14px;
     text-align: left;
 }
 
 .fin-table th {
-    background-color: #f8fafc;
-    color: var(--fin-text-muted);
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     padding: 14px 20px;
+    background-color: var(--fin-bg-main);
+    color: var(--fin-text-muted);
     border-bottom: 1px solid var(--fin-border-color);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .fin-table td {
     padding: 14px 20px;
-    border-bottom: 1px solid var(--fin-border-light);
     color: var(--fin-text-main);
+    border-bottom: 1px solid var(--fin-border-light);
     vertical-align: middle;
 }
 
 .fin-table tbody tr {
-    transition: var(--fin-transition);
+    background-color: var(--fin-bg-card);
+    transition: background-color var(--ui-transicao);
+}
+
+.fin-table tbody td {
+    background-color: transparent;
 }
 
 .fin-table tbody tr:hover {
-    background-color: #f8fafc;
+    background-color: var(--fin-bg-main);
 }
 
 .fin-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* BADGES DE STATUS */
+/* 7. STATUS E CATEGORIAS */
+
 .fin-badge {
     display: inline-flex;
     align-items: center;
@@ -392,11 +451,12 @@
     border-radius: var(--fin-radius-full);
     font-size: 12px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
 }
 
 .fin-badge::before {
-    content: '';
+    content: "";
+    flex-shrink: 0;
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -407,6 +467,7 @@
     background-color: var(--fin-primary-light);
     color: var(--fin-primary-dark);
 }
+
 .fin-badge-pago::before,
 .fin-badge-success::before {
     background-color: var(--fin-primary);
@@ -417,6 +478,7 @@
     background-color: var(--fin-warning-light);
     color: var(--fin-warning-dark);
 }
+
 .fin-badge-aberto::before,
 .fin-badge-warning::before {
     background-color: var(--fin-warning);
@@ -427,32 +489,32 @@
     background-color: var(--fin-danger-light);
     color: var(--fin-danger-dark);
 }
+
 .fin-badge-danger::before,
 .fin-badge-atrasado::before {
     background-color: var(--fin-danger);
 }
 
 .fin-badge-categoria {
-    background-color: #f1f5f9;
+    display: inline-flex;
+    padding: 4px 8px;
+    background-color: var(--cor-superficie-secundaria);
     color: var(--fin-text-muted);
     border: 1px solid var(--fin-border-color);
-    padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 500;
 }
 
-/* ==========================================================================
-   CARD DRE (DEMONSTRAÇÃO DO RESULTADO DO EXERCÍCIO)
-   ========================================================================== */
+/* 8. COMPONENTES DA DRE */
 
 .fin-dre-card {
+    margin-bottom: 30px;
+    padding: 24px;
     background-color: var(--fin-bg-card);
     border: 1px solid var(--fin-border-color);
     border-radius: var(--fin-radius-md);
     box-shadow: var(--fin-shadow-sm);
-    padding: 24px;
-    margin-bottom: 30px;
 }
 
 .fin-dre-header {
@@ -462,16 +524,16 @@
 }
 
 .fin-dre-header h2 {
+    margin: 0 0 4px;
+    color: var(--fin-text-main);
     font-size: 18px;
     font-weight: 700;
-    margin: 0 0 4px 0;
-    color: var(--fin-text-main);
 }
 
 .fin-dre-header p {
-    font-size: 13px;
-    color: var(--fin-text-muted);
     margin: 0;
+    color: var(--fin-text-muted);
+    font-size: 13px;
 }
 
 .fin-dre-list {
@@ -482,17 +544,19 @@
 
 .fin-dre-item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
     padding: 12px 16px;
-    background-color: #f8fafc;
-    border-radius: var(--fin-radius-sm);
+    background-color: var(--fin-bg-main);
     border-left: 4px solid var(--fin-border-color);
+    border-radius: var(--fin-radius-sm);
     transition: var(--fin-transition);
 }
 
 .fin-dre-item:hover {
-    background-color: #f1f5f9;
+    background-color: var(--cor-superficie-secundaria);
 }
 
 .fin-dre-item.receita {
@@ -504,33 +568,31 @@
 }
 
 .fin-dre-item.resultado {
-    background-color: #f0fdf4;
-    border-left-color: var(--fin-primary-dark);
+    background-color: var(--fin-primary-light);
     border: 1px solid var(--fin-primary-border);
-    border-left-width: 4px;
+    border-left: 4px solid var(--fin-primary-dark);
 }
 
 .fin-dre-item.resultado.negativo {
     background-color: var(--fin-danger-light);
-    border-left-color: var(--fin-danger-dark);
     border: 1px solid var(--fin-danger-border);
-    border-left-width: 4px;
+    border-left: 4px solid var(--fin-danger-dark);
 }
 
 .fin-dre-item-label {
     display: flex;
     align-items: center;
     gap: 10px;
+    color: var(--fin-text-main);
     font-size: 14px;
     font-weight: 600;
-    color: var(--fin-text-main);
 }
 
 .fin-dre-item-tag {
-    font-size: 11px;
-    font-weight: 700;
     padding: 2px 7px;
     border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .fin-dre-item.receita .fin-dre-item-tag {
@@ -545,44 +607,40 @@
 
 .fin-dre-item.resultado .fin-dre-item-tag {
     background-color: var(--fin-primary);
-    color: #ffffff;
+    color: var(--cor-sobre-primaria);
 }
 
 .fin-dre-item-valor {
+    color: var(--fin-text-main);
+    font-family: inherit;
     font-size: 16px;
     font-weight: 700;
-    font-family: inherit;
 }
 
-.fin-dre-item.receita .fin-dre-item-valor {
+.fin-dre-item.receita .fin-dre-item-valor,
+.fin-dre-item.resultado .fin-dre-item-valor {
     color: var(--fin-primary-dark);
 }
 
-.fin-dre-item.custo .fin-dre-item-valor {
+.fin-dre-item.custo .fin-dre-item-valor,
+.fin-dre-item.resultado.negativo .fin-dre-item-valor {
     color: var(--fin-danger-dark);
 }
 
 .fin-dre-item.resultado .fin-dre-item-valor {
     font-size: 18px;
-    color: var(--fin-primary-dark);
 }
 
-.fin-dre-item.resultado.negativo .fin-dre-item-valor {
-    color: var(--fin-danger-dark);
-}
-
-/* ==========================================================================
-   CRM - QUADRO KANBAN DE LEADS
-   ========================================================================== */
+/* 9. CRM - KANBAN */
 
 .crm-kanban-board {
     display: flex;
     gap: 20px;
-    overflow-x: auto;
-    padding-bottom: 20px;
     margin-top: 10px;
+    padding-bottom: 20px;
+    overflow-x: auto;
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 #f8fafc;
+    scrollbar-color: var(--cor-borda-forte) var(--fin-bg-main);
 }
 
 .crm-kanban-board::-webkit-scrollbar {
@@ -590,44 +648,45 @@
 }
 
 .crm-kanban-board::-webkit-scrollbar-track {
-    background: #f8fafc;
+    background-color: var(--fin-bg-main);
     border-radius: 4px;
 }
 
 .crm-kanban-board::-webkit-scrollbar-thumb {
-    background-color: #cbd5e1;
+    background-color: var(--cor-borda-forte);
     border-radius: 4px;
 }
 
 .crm-kanban-column {
-    flex: 0 0 300px;
-    min-width: 280px;
-    background-color: #f8fafc;
-    border: 1px solid var(--fin-border-color);
-    border-radius: var(--fin-radius-md);
     display: flex;
     flex-direction: column;
-    box-shadow: var(--fin-shadow-sm);
+    flex: 0 0 300px;
+    min-width: 280px;
     overflow: hidden;
+    background-color: var(--fin-bg-main);
+    border: 1px solid var(--fin-border-color);
+    border-radius: var(--fin-radius-md);
+    box-shadow: var(--fin-shadow-sm);
 }
 
 .crm-column-header {
-    padding: 14px 16px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    background-color: #ffffff;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px;
+    background-color: var(--fin-bg-card);
     border-bottom: 2px solid transparent;
 }
 
 .crm-column-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--fin-text-main);
     display: flex;
     align-items: center;
     gap: 8px;
     margin: 0;
+    color: var(--fin-text-main);
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .crm-column-count {
@@ -637,17 +696,19 @@
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--fin-text-muted);
     border-radius: var(--fin-radius-full);
     font-size: 12px;
     font-weight: 700;
-    background-color: #f1f5f9;
-    color: var(--fin-text-muted);
 }
 
-/* CORES TEMÁTICAS POR ESTÁGIO DO FUNIL */
+/* Etapas do CRM */
+
 .crm-col-novo .crm-column-header {
     border-bottom-color: var(--fin-info);
 }
+
 .crm-col-novo .crm-column-count {
     background-color: var(--fin-info-light);
     color: var(--fin-info-dark);
@@ -656,6 +717,7 @@
 .crm-col-contato .crm-column-header {
     border-bottom-color: var(--fin-warning);
 }
+
 .crm-col-contato .crm-column-count {
     background-color: var(--fin-warning-light);
     color: var(--fin-warning-dark);
@@ -664,6 +726,7 @@
 .crm-col-experimental .crm-column-header {
     border-bottom-color: var(--fin-purple);
 }
+
 .crm-col-experimental .crm-column-count {
     background-color: var(--fin-purple-light);
     color: var(--fin-purple-dark);
@@ -672,6 +735,7 @@
 .crm-col-convertido .crm-column-header {
     border-bottom-color: var(--fin-primary);
 }
+
 .crm-col-convertido .crm-column-count {
     background-color: var(--fin-primary-light);
     color: var(--fin-primary-dark);
@@ -680,45 +744,43 @@
 .crm-col-perdido .crm-column-header {
     border-bottom-color: var(--fin-danger);
 }
+
 .crm-col-perdido .crm-column-count {
     background-color: var(--fin-danger-light);
     color: var(--fin-danger-dark);
 }
 
+/* Cards dos leads */
+
 .crm-column-cards {
-    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
     flex: 1;
+    gap: 12px;
+    padding: 12px;
     overflow-y: auto;
     max-height: calc(100vh - 250px);
 }
 
-/* CARD DE LEAD INDIVIDUAL */
 .crm-lead-card {
-    background-color: #ffffff;
-    border: 1px solid var(--fin-border-color);
-    border-radius: var(--fin-radius-sm);
-    padding: 14px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: var(--fin-transition);
     display: flex;
     flex-direction: column;
     gap: 8px;
-}
-
-.crm-lead-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--fin-shadow-md);
-    border-color: #cbd5e1;
+    padding: 12px;
+    margin-bottom: 10px;
+    background-color: var(--fin-bg-card);
+    color: var(--fin-text-main);
+    border: 1px solid var(--fin-border-color);
+    border-radius: 8px;
+    box-shadow: var(--fin-shadow-sm);
+    transition: var(--fin-transition);
 }
 
 .crm-lead-name {
+    margin: 0;
+    color: var(--fin-text-main);
     font-size: 15px;
     font-weight: 700;
-    color: var(--fin-text-main);
-    margin: 0;
     line-height: 1.3;
 }
 
@@ -726,15 +788,15 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 13px;
     color: var(--fin-text-muted);
+    font-size: 13px;
 }
 
 .crm-lead-detail-item {
     display: flex;
     align-items: center;
     gap: 6px;
-    word-break: break-all;
+    overflow-wrap: anywhere;
 }
 
 .crm-lead-detail-item strong {
@@ -744,21 +806,23 @@
 
 .crm-lead-tag {
     display: inline-block;
+    max-width: fit-content;
     padding: 2px 7px;
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--fin-text-muted);
+    border-radius: 4px;
     font-size: 11px;
     font-weight: 500;
-    border-radius: 4px;
-    background-color: #f1f5f9;
-    color: var(--fin-text-muted);
-    max-width: fit-content;
 }
 
 .crm-lead-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 4px;
+    padding-top: 10px;
     border-top: 1px solid var(--fin-border-light);
     font-size: 12px;
 }
@@ -766,13 +830,14 @@
 .crm-lead-links {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
 .crm-lead-links a {
     color: var(--fin-text-muted);
-    text-decoration: none;
     font-weight: 600;
+    text-decoration: none;
     transition: var(--fin-transition);
 }
 
@@ -781,80 +846,142 @@
 }
 
 .crm-lead-links a.crm-delete-link:hover {
-    color: var(--fin-danger);
+    color: var(--fin-danger-dark);
 }
 
-.crm-status-form {
+/* Componentes simplificados do Kanban */
+
+.crm-card-topo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.crm-avatar-simples {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--fin-text-main);
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+.crm-info-simples h4 {
     margin: 0;
-    width: 100%;
+    font-size: 14px;
+    color: var(--fin-text-main);
+}
+
+.crm-info-simples p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--fin-text-muted);
+}
+
+.crm-tags-simples {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.crm-tag-min {
+    padding: 2px 6px;
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--fin-text-muted);
+    border: 1px solid var(--fin-border-color);
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+.crm-rodape-simples {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--fin-border-light);
+}
+
+/* Seletor de status */
+
+.crm-status-form {
+    width: 100%;
+    margin: 4px 0 0;
 }
 
 .crm-status-select {
     width: 100%;
     padding: 6px 8px;
-    font-size: 12px;
-    font-weight: 500;
+    background-color: var(--fin-bg-main);
+    color: var(--fin-text-main);
     border: 1px solid var(--fin-border-color);
     border-radius: var(--fin-radius-sm);
-    background-color: #f8fafc;
-    color: var(--fin-text-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
     transition: var(--fin-transition);
 }
 
 .crm-status-select:hover,
 .crm-status-select:focus {
+    background-color: var(--fin-bg-card);
     border-color: var(--fin-primary);
-    background-color: #ffffff;
-    outline: none;
+}
+
+.crm-status-select:focus-visible {
+    outline: 2px solid var(--fin-primary);
+    outline-offset: 1px;
 }
 
 .crm-empty-state {
     padding: 24px 12px;
-    text-align: center;
     color: var(--fin-text-light);
     font-size: 13px;
     font-style: italic;
+    text-align: center;
 }
 
-/* ==========================================================================
-   FORMULÁRIOS ESTILIZADOS (BAIXAR, LANÇAR, CADASTRAR LEAD)
-   ========================================================================== */
+/* 10. FORMULÁRIOS */
 
 .fin-form-card {
+    max-width: 650px;
+    margin: 0 auto 30px;
+    padding: 28px;
     background-color: var(--fin-bg-card);
     border: 1px solid var(--fin-border-color);
     border-radius: var(--fin-radius-md);
     box-shadow: var(--fin-shadow-sm);
-    padding: 28px;
-    max-width: 650px;
-    margin: 0 auto 30px auto;
 }
 
-.fin-form-card h2,
-.fin-form-card h1 {
+.fin-form-card h1,
+.fin-form-card h2 {
+    margin: 0 0 8px;
+    color: var(--fin-text-main);
     font-size: 20px;
     font-weight: 700;
-    color: var(--fin-text-main);
-    margin: 0 0 8px 0;
 }
 
 .fin-form-card p.subtitle {
+    margin: 0 0 20px;
     color: var(--fin-text-muted);
     font-size: 14px;
-    margin: 0 0 20px 0;
+    line-height: 1.5;
 }
 
 .fin-info-box {
-    background-color: #f8fafc;
-    border: 1px solid var(--fin-border-color);
-    border-radius: var(--fin-radius-sm);
-    padding: 16px 20px;
-    margin-bottom: 24px;
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background-color: var(--fin-bg-main);
+    border: 1px solid var(--fin-border-color);
+    border-radius: var(--fin-radius-sm);
 }
 
 .fin-info-box-item {
@@ -864,21 +991,21 @@
 }
 
 .fin-info-box-item span.label {
+    color: var(--fin-text-muted);
     font-size: 12px;
     font-weight: 600;
-    color: var(--fin-text-muted);
     text-transform: uppercase;
 }
 
 .fin-info-box-item span.value {
+    color: var(--fin-text-main);
     font-size: 18px;
     font-weight: 700;
-    color: var(--fin-text-main);
 }
 
 .fin-form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 24px;
 }
@@ -893,78 +1020,541 @@
     grid-column: span 2;
 }
 
-.fin-form-label {
+.fin-form-label,
+.fin-form-group label {
+    display: block;
+    margin-bottom: 0;
+    color: var(--fin-text-main);
     font-size: 13px;
     font-weight: 600;
-    color: var(--fin-text-main);
 }
 
 .fin-form-label span.required {
     color: var(--fin-danger);
 }
 
+/* Campos compartilhados */
+
 .fin-form-input,
-.fin-form-select {
+.fin-form-select,
+.fin-input,
+.fin-select {
+    box-sizing: border-box;
     width: 100%;
     padding: 10px 14px;
-    font-size: 14px;
-    border: 1px solid var(--fin-border-color);
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-input-borda);
     border-radius: var(--fin-radius-sm);
-    background-color: #ffffff;
-    color: var(--fin-text-main);
-    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
     transition: var(--fin-transition);
 }
 
+.fin-form-input::placeholder,
+.fin-input::placeholder {
+    color: var(--fin-text-muted);
+}
+
+.fin-form-select option,
+.fin-select option,
+.crm-status-select option {
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+}
+
 .fin-form-input:focus,
-.fin-form-select:focus {
+.fin-form-select:focus,
+.fin-input:focus,
+.fin-select:focus {
     border-color: var(--fin-primary);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-    outline: none;
+    outline: 2px solid var(--fin-primary);
+    outline-offset: 1px;
 }
 
 .fin-form-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 24px;
     padding-top: 20px;
     border-top: 1px solid var(--fin-border-color);
 }
 
-/* MENSAGEM DE ERRO/ALERTA */
+/* 11. ALERTAS */
+
 .fin-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
     padding: 12px 16px;
     border-radius: var(--fin-radius-sm);
     font-size: 14px;
     font-weight: 500;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    line-height: 1.5;
 }
 
 .fin-alert-danger {
     background-color: var(--fin-danger-light);
-    border: 1px solid var(--fin-danger-border);
     color: var(--fin-danger-dark);
+    border: 1px solid var(--fin-danger-border);
 }
 
 .fin-alert-success {
     background-color: var(--fin-primary-light);
-    border: 1px solid var(--fin-primary-border);
     color: var(--fin-primary-dark);
+    border: 1px solid var(--fin-primary-border);
 }
 
-/* ==========================================================================
-   RESPONSIVIDADE
-   ========================================================================== */
+/* 12. PLANOS DE ACESSO */
+
+.planos-page .fin-table th.planos-coluna-acoes,
+.planos-page .fin-table td.planos-coluna-acoes {
+    text-align: center;
+}
+
+.planos-page .planos-icone-editar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fin-text-muted) !important;
+}
+
+.planos-page .planos-icone-editar svg,
+.planos-page .planos-icone-editar svg path {
+    stroke: var(--fin-text-muted) !important;
+}
+
+.planos-page .planos-icone-editar:hover svg,
+.planos-page .planos-icone-editar:hover svg path {
+    stroke: var(--fin-text-main) !important;
+}
+
+/* 13. CONTAS A RECEBER */
+
+.contas-receber-page .fin-metric-card.warning .fin-metric-value.valor-em-aberto,
+.contas-receber-page .fin-table tbody td.conta-status-aberto {
+    color: var(--fin-danger-dark) !important;
+}
+
+.contas-receber-page .fin-metric-card.success .fin-metric-value.valor-recebido,
+.contas-receber-page .fin-table tbody td.conta-status-pago {
+    color: var(--fin-success) !important;
+}
+
+.contas-receber-page .fin-metric-card.info .fin-metric-value.valor-previsto {
+    color: var(--fin-info) !important;
+}
+
+.contas-receber-page .fin-table tbody td.conta-status-pago,
+.contas-receber-page .fin-table tbody td.conta-status-aberto {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 400;
+    background: transparent;
+}
+
+.contas-receber-page .fin-table th.contas-coluna-acoes,
+.contas-receber-page .fin-table td.contas-coluna-acoes {
+    text-align: right;
+}
+
+.contas-receber-page .conta-sem-acao {
+    color: var(--fin-text-light);
+}
+
+/* Mensagens de tabelas vazias */
+
+.planos-page .fin-table td.planos-vazio,
+.contas-receber-page .fin-table td.contas-vazio,
+.fluxo-relatorio-page .fin-table td.fluxo-tabela-vazia {
+    text-align: center;
+    padding: 32px;
+    color: var(--fin-text-muted);
+}
+
+/* 14. FLUXO DE CAIXA E DRE */
+
+.fluxo-relatorio-page {
+    --fluxo-verde: var(--fin-success);
+    --fluxo-vermelho: var(--fin-danger-dark);
+    --fluxo-neutro: var(--fin-text-muted);
+
+    --fluxo-fundo-positivo: var(--fin-success-light);
+    --fluxo-fundo-negativo: var(--fin-danger-light);
+    --fluxo-fundo-neutro: var(--fin-bg-main);
+}
+
+/* Cards do relatório */
+
+.fluxo-relatorio-page .fluxo-resumo-card,
+.fluxo-relatorio-page .fluxo-dre-card,
+.fluxo-relatorio-page .fluxo-filtros-card {
+    margin-bottom: 24px;
+    background-color: var(--fin-bg-card);
+    border: 1px solid var(--fin-border-color);
+    border-radius: var(--fin-radius-md);
+    box-shadow: var(--fin-shadow-sm);
+}
+
+.fluxo-relatorio-page .fluxo-resumo-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.fluxo-relatorio-page .fluxo-dre-card {
+    padding: 24px;
+}
+
+.fluxo-relatorio-page .fluxo-filtros-card {
+    padding: 20px 24px;
+}
+
+/* Resumo do período */
+
+.fluxo-relatorio-page .fluxo-resumo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 24px;
+    background-color: var(--fin-bg-main);
+    border-bottom: 1px solid var(--fin-border-color);
+}
+
+.fluxo-relatorio-page .fluxo-resumo-header h2 {
+    margin: 0;
+    color: var(--fin-text-main);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.fluxo-relatorio-page .fluxo-resumo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 22px 0;
+}
+
+.fluxo-relatorio-page .fluxo-resumo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 28px;
+    min-width: 0;
+}
+
+.fluxo-relatorio-page .fluxo-resumo-item:not(:last-child) {
+    border-right: 1px solid var(--fin-border-color);
+}
+
+.fluxo-relatorio-page .fluxo-resumo-label {
+    color: var(--fin-text-main);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.fluxo-relatorio-page .fluxo-resumo-valor {
+    margin: 0;
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.fluxo-relatorio-page .fluxo-resumo-descricao,
+.fluxo-relatorio-page .fluxo-lancamentos-periodo {
+    margin: 0;
+    color: var(--fin-text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.fluxo-relatorio-page .fluxo-periodo-atual {
+    color: var(--fin-text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* Valores financeiros */
+
+.fluxo-relatorio-page .fluxo-resumo-valor.fluxo-positivo,
+.fluxo-relatorio-page .fluxo-dre-valor.fluxo-positivo {
+    color: var(--fluxo-verde);
+}
+
+.fluxo-relatorio-page .fluxo-resumo-valor.fluxo-negativo,
+.fluxo-relatorio-page .fluxo-dre-valor.fluxo-negativo {
+    color: var(--fluxo-vermelho);
+}
+
+.fluxo-relatorio-page .fluxo-resumo-valor.fluxo-neutro,
+.fluxo-relatorio-page .fluxo-dre-valor.fluxo-neutro {
+    color: var(--fluxo-neutro);
+}
+
+/* Tabela da DRE */
+
+.fluxo-relatorio-page .fluxo-dre-header {
+    margin-bottom: 18px;
+}
+
+.fluxo-relatorio-page .fluxo-dre-header h2 {
+    margin: 0 0 6px;
+    color: var(--fin-text-main);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.fluxo-relatorio-page .fluxo-dre-header p {
+    margin: 0;
+    color: var(--fin-text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela-container {
+    overflow: hidden;
+    border: 1px solid var(--fin-border-color);
+    border-radius: var(--fin-radius-sm);
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    background-color: var(--fin-bg-card);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela th,
+.fluxo-relatorio-page .fluxo-dre-tabela td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--fin-border-color);
+    background-color: transparent;
+    vertical-align: middle;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela th {
+    color: var(--fin-text-main);
+    font-weight: 400;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela td.fluxo-dre-valor {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.fluxo-relatorio-page .fluxo-dre-tabela tr:last-child th,
+.fluxo-relatorio-page .fluxo-dre-tabela tr:last-child td {
+    border-bottom: none;
+}
+
+/* Resultado líquido */
+
+.fluxo-relatorio-page .fluxo-dre-resultado th,
+.fluxo-relatorio-page .fluxo-dre-resultado td.fluxo-dre-valor {
+    padding-top: 18px;
+    padding-bottom: 18px;
+    font-weight: 700;
+}
+
+.fluxo-relatorio-page .fluxo-dre-resultado.fluxo-positivo {
+    background-color: var(--fluxo-fundo-positivo);
+}
+
+.fluxo-relatorio-page .fluxo-dre-resultado.fluxo-negativo {
+    background-color: var(--fluxo-fundo-negativo);
+}
+
+.fluxo-relatorio-page .fluxo-dre-resultado.fluxo-neutro {
+    background-color: var(--fluxo-fundo-neutro);
+}
+
+.fluxo-relatorio-page .fluxo-dre-observacao {
+    margin: 14px 0 0;
+    padding: 0;
+    color: var(--fin-text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+/* Lançamentos de custos */
+
+.fluxo-relatorio-page .fluxo-lancamentos-titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.fluxo-relatorio-page .fluxo-lancamentos-periodo {
+    padding: 0;
+}
+
+.fluxo-relatorio-page .fluxo-registros {
+    color: var(--fin-text-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.fluxo-relatorio-page .fin-table th.fluxo-coluna-valor,
+.fluxo-relatorio-page .fin-table td.fluxo-coluna-valor {
+    text-align: right;
+}
+
+.fluxo-relatorio-page .fin-table td.fluxo-custo-valor {
+    color: var(--fluxo-vermelho);
+    font-weight: 700;
+}
+
+.fluxo-relatorio-page .fin-table tbody td:nth-child(3) {
+    color: var(--fin-text-main);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* 15. FILTROS DO HISTÓRICO FINANCEIRO */
+
+.fluxo-relatorio-page .fluxo-filtros-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 100%;
+    margin: 0;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 180px;
+    gap: 7px;
+    min-width: 160px;
+    max-width: 280px;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo[hidden] {
+    display: none !important;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo label {
+    display: block;
+    margin: 0;
+    color: var(--fin-text-main);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo input,
+.fluxo-relatorio-page .fluxo-filtro-grupo select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+    margin: 0;
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-input-borda);
+    border-radius: var(--fin-radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    outline: none;
+    transition: var(--fin-transition);
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo input:focus,
+.fluxo-relatorio-page .fluxo-filtro-grupo select:focus {
+    border-color: var(--fin-primary);
+    outline: 2px solid var(--fin-primary-light);
+    outline-offset: 0;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo select,
+.fluxo-relatorio-page .fluxo-filtro-grupo input[type="date"],
+.fluxo-relatorio-page .fluxo-filtro-grupo input[type="month"] {
+    cursor: pointer;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-grupo input[type="date"],
+.fluxo-relatorio-page .fluxo-filtro-grupo input[type="month"] {
+    font-variant-numeric: tabular-nums;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn {
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 10px 20px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn-primary {
+    border-color: var(--fin-primary);
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn-primary:hover {
+    border-color: var(--fin-primary-hover);
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn-secondary {
+    color: var(--fin-text-muted) !important;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn-secondary:hover {
+    color: var(--fin-text-main) !important;
+}
+
+.fluxo-relatorio-page .fluxo-filtro-alerta {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    font-size: 13px;
+}
+
+/* 16. RESPONSIVIDADE - TABLETS */
 
 @media (max-width: 900px) {
     .financeiro-page,
     .fluxo-page,
     .crm-page {
-        padding: 16px;
+        padding: 24px 20px 40px;
     }
 
     .fin-page-header {
@@ -975,7 +1565,6 @@
     .fin-header-actions {
         width: 100%;
         justify-content: flex-start;
-        flex-wrap: wrap;
     }
 
     .fin-form-grid {
@@ -984,5 +1573,185 @@
 
     .fin-form-group.col-span-2 {
         grid-column: span 1;
+    }
+
+    .fin-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-item {
+        padding: 0 18px;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-valor {
+        font-size: 22px;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-descricao {
+        font-size: 12px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtros-card {
+        padding: 20px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtros-form {
+        gap: 14px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtro-grupo {
+        max-width: none;
+    }
+}
+
+/* 17. RESPONSIVIDADE - CELULARES */
+
+@media (max-width: 600px) {
+    .financeiro-page,
+    .fluxo-page,
+    .crm-page {
+        padding: 20px 16px 35px;
+    }
+
+    .fin-header-info h1,
+    .financeiro-page h1,
+    .fluxo-page h1,
+    .crm-page h1 {
+        font-size: 26px;
+    }
+
+    .fin-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fin-metric-card,
+    .fin-dre-card,
+    .fin-form-card {
+        padding: 20px;
+    }
+
+    .fin-table-header {
+        padding: 16px;
+    }
+
+    .fin-table th,
+    .fin-table td {
+        padding: 12px 14px;
+    }
+
+    .fin-dre-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .crm-kanban-column {
+        flex-basis: 280px;
+    }
+
+    .fin-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .fin-form-actions .fin-btn {
+        width: 100%;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-grid {
+        grid-template-columns: 1fr;
+        padding: 0;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-header {
+        padding: 14px 18px;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-item {
+        padding: 18px;
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-item:not(:last-child) {
+        border-right: none;
+        border-bottom: 1px solid var(--fin-border-color);
+    }
+
+    .fluxo-relatorio-page .fluxo-resumo-valor {
+        font-size: 24px;
+    }
+
+    .fluxo-relatorio-page .fluxo-dre-card {
+        padding: 16px;
+    }
+
+    .fluxo-relatorio-page .fluxo-dre-header h2 {
+        font-size: 16px;
+    }
+
+    .fluxo-relatorio-page .fluxo-dre-tabela th,
+    .fluxo-relatorio-page .fluxo-dre-tabela td {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .fluxo-relatorio-page .fluxo-dre-tabela td.fluxo-dre-valor {
+        white-space: normal;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtros-card {
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtros-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtro-grupo {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtro-acoes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        margin: 4px 0 0;
+        gap: 10px;
+    }
+
+    .fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn {
+        width: 100%;
+        padding: 10px 14px;
+    }
+
+    .fluxo-relatorio-page .fluxo-periodo-atual {
+        font-size: 12px;
+    }
+}
+
+/* 18. ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+    .fin-metric-card,
+    .fin-btn,
+    .fin-tab-item,
+    .fin-table tbody tr,
+    .fin-dre-item,
+    .crm-lead-card,
+    .crm-lead-links a,
+    .crm-status-select,
+    .fluxo-relatorio-page .fluxo-filtro-grupo input,
+    .fluxo-relatorio-page .fluxo-filtro-grupo select,
+    .fluxo-relatorio-page .fluxo-filtro-acoes .fin-btn {
+        transition: none;
+    }
+
+    .fin-metric-card:hover,
+    .crm-lead-card:hover {
+        transform: none;
     }
 }

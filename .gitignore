@@ -1,0 +1,7 @@
+config/email.local.php
+config/email.encryption.local.php
+config/brevo.local.php
+/assets/uploads/portfolio/
+/config/deploy.local.php
+
+/.backup_matricula_fase1_2/

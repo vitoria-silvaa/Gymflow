@@ -1,160 +1,330 @@
 <?php
+// app/views/alunos/editar.php
 
-/** @var int $id */
-/** @var array<string, mixed> $dados */
-/** @var array<int, array<string, mixed>> $filiais */
-/** @var string $erro */
-/** @var string $baseUrl */
+if (!isset($dados, $aluno, $baseUrl, $csrf)) {
+    http_response_code(403);
+    exit;
+}
+
+$tituloPagina = 'Editar aluno';
+
+$cssEspecifico =
+    BASE_URL . '/assets/css/jorge-financeiro.css';
+
+$h = static fn($v) => htmlspecialchars(
+    (string) $v,
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+);
+
 include __DIR__ . '/../shared/header.php';
 include __DIR__ . '/../shared/sidebar.php';
 ?>
 
-<h1>Editar Aluno</h1>
+<link
+    rel="stylesheet"
+    href="<?= BASE_URL ?>/assets/css/alunos.css">
 
-<?php if ($erro !== ''): ?>
-    <p style="color: red; font-weight: bold;">
-        <?= htmlspecialchars($erro) ?>
-    </p>
-<?php endif; ?>
+<main class="conteudo financeiro-page alunos-page">
 
-<form
-    action="<?= $baseUrl ?>?acao=editar&id=<?= $id ?>"
-    method="POST">
-    <input type="hidden" name="id" value="<?= $id ?>">
+    <div class="fin-page-header">
 
-    <label>Nome *:</label>
-    <input
-        type="text"
-        name="nome"
-        value="<?= htmlspecialchars($dados['nome']) ?>"
-        required>
-    <br><br>
+        <div class="fin-header-info">
 
-    <label>CPF *:</label>
-    <input
-        type="text"
-        name="cpf"
-        value="<?= htmlspecialchars($dados['cpf']) ?>"
-        required>
-    <br><br>
+            <h1>Editar aluno</h1>
 
-    <label>RG:</label>
-    <input
-        type="text"
-        name="rg"
-        value="<?= htmlspecialchars($dados['rg'] ?? '') ?>">
-    <br><br>
+            <p>
+                Atualize as informações cadastrais permitidas.
+            </p>
 
-    <label>Sexo *:</label>
-    <select name="sexo" required>
-        <option
-            value="Masculino"
-            <?= $dados['sexo'] === 'Masculino' ? 'selected' : '' ?>>
-            Masculino
-        </option>
-        <option
-            value="Feminino"
-            <?= $dados['sexo'] === 'Feminino' ? 'selected' : '' ?>>
-            Feminino
-        </option>
-        <option
-            value="Outro"
-            <?= $dados['sexo'] === 'Outro' ? 'selected' : '' ?>>
-            Outro
-        </option>
-    </select>
-    <br><br>
+        </div>
 
-    <label>Data de Nascimento *:</label>
-    <input
-        type="date"
-        name="nascimento"
-        value="<?= htmlspecialchars($dados['nascimento']) ?>"
-        required>
-    <br><br>
+        <div class="fin-header-actions">
 
-    <label>E-mail *:</label>
-    <input
-        type="email"
-        name="email"
-        value="<?= htmlspecialchars($dados['email']) ?>"
-        required>
-    <br><br>
+            <a
+                href="<?= $h($baseUrl) ?>?acao=visualizar&amp;id=<?= (int) $aluno['id'] ?>"
+                class="fin-btn fin-btn-secondary">
 
-    <label>Telefone *:</label>
-    <input
-        type="text"
-        name="telefone"
-        value="<?= htmlspecialchars($dados['telefone']) ?>"
-        required>
-    <br><br>
+                Voltar
 
-    <label>Endereço:</label>
-    <input
-        type="text"
-        name="endereco"
-        value="<?= htmlspecialchars($dados['endereco'] ?? '') ?>">
-    <br><br>
+            </a>
 
-    <label>Filial *:</label>
-    <select name="filial_id" required>
-        <?php foreach ($filiais as $filial): ?>
-            <option
-                value="<?= $filial['id'] ?>"
-                <?= $dados['filial_id'] == $filial['id']
-                    ? 'selected'
-                    : '' ?>>
-                <?= htmlspecialchars($filial['nome']) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-    <br><br>
+        </div>
 
-    <label>Professor Responsável:</label>
-    <select name="professor_id">
-        <option value="">Nenhum</option>
+    </div>
 
-        <?php foreach ($professores as $professor): ?>
-            <option
-                value="<?= $professor['id'] ?>"
-                <?= ($dados['professor_id'] ?? '') == $professor['id']
-                    ? 'selected'
-                    : '' ?>>
-                <?= htmlspecialchars($professor['name']) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-    <br><br>
+    <?php if (!empty($erro)): ?>
 
-    <label>Status *:</label>
-    <select name="status" required>
-        <option
-            value="Ativo"
-            <?= $dados['status'] === 'Ativo' ? 'selected' : '' ?>>
-            Ativo
-        </option>
-        <option
-            value="Inativo"
-            <?= $dados['status'] === 'Inativo' ? 'selected' : '' ?>>
-            Inativo
-        </option>
-    </select>
-    <br><br>
+        <div
+            class="fin-alert fin-alert-danger"
+            role="alert">
 
-    <label>Nova Senha:</label>
-    <input
-        type="password"
-        name="senha"
-        minlength="6"
-        placeholder="Deixe vazio para manter a senha">
-    <br><br>
+            <?= $h($erro) ?>
 
-    <button type="submit">Salvar</button>
+        </div>
 
-    <a
-        href="<?= $baseUrl ?>?acao=visualizar&id=<?= $id ?>">
-        Cancelar
-    </a>
-</form>
+    <?php endif; ?>
+
+    <section class="fin-form-card ui-card-lg">
+
+        <form
+            method="POST"
+            action="<?= $h($baseUrl) ?>?acao=editar&amp;id=<?= (int) $aluno['id'] ?>">
+
+            <input
+                type="hidden"
+                name="csrf"
+                value="<?= $h($csrf) ?>">
+
+            <input
+                type="hidden"
+                name="id"
+                value="<?= (int) $aluno['id'] ?>">
+
+            <h2>Dados pessoais</h2>
+
+            <div class="fin-form-grid ui-mt-24">
+
+                <div class="fin-form-group col-span-2">
+
+                    <label for="nome">
+                        Nome completo *
+                    </label>
+
+                    <input
+                        type="text"
+                        name="nome"
+                        id="nome"
+                        class="fin-form-input"
+                        maxlength="100"
+                        value="<?= $h($dados['nome'] ?? '') ?>"
+                        required>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="cpf">
+                        CPF
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cpf"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['cpf']) ?>"
+                        readonly>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="rg">
+                        RG
+                    </label>
+
+                    <input
+                        type="text"
+                        id="rg"
+                        name="rg"
+                        class="fin-form-input"
+                        maxlength="20"
+                        value="<?= $h($dados['rg'] ?? '') ?>">
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="nascimento">
+                        Data de nascimento
+                    </label>
+
+                    <input
+                        type="date"
+                        id="nascimento"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['nascimento']) ?>"
+                        readonly>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="sexo">
+                        Sexo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="sexo"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['sexo']) ?>"
+                        readonly>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="email">
+                        E-mail de acesso
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['email']) ?>"
+                        readonly>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="telefone">
+                        Telefone *
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="telefone"
+                        name="telefone"
+                        class="fin-form-input"
+                        maxlength="15"
+                        value="<?= $h($dados['telefone'] ?? '') ?>"
+                        required>
+
+                </div>
+
+                <div class="fin-form-group col-span-2">
+
+                    <label for="endereco">
+                        Endereço
+                    </label>
+
+                    <textarea
+                        id="endereco"
+                        name="endereco"
+                        class="fin-form-input"
+                        maxlength="1000"
+                        rows="3"><?= $h($dados['endereco'] ?? '') ?></textarea>
+
+                </div>
+
+            </div>
+
+            <h2>Vínculo com a academia</h2>
+
+            <div class="fin-form-grid ui-mt-24">
+
+                <div class="fin-form-group">
+
+                    <label for="filial">
+                        Unidade
+                    </label>
+
+                    <input
+                        type="text"
+                        id="filial"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['nome_filial']) ?>"
+                        readonly>
+
+                </div>
+
+                <div class="fin-form-group">
+
+                    <label for="status">
+                        Status
+                    </label>
+
+                    <input
+                        type="text"
+                        id="status"
+                        class="fin-form-input"
+                        value="<?= $h($aluno['status']) ?>"
+                        readonly>
+
+                </div>
+
+            </div>
+
+            <p class="subtitle">
+
+                Alterações de acesso, unidade e situação
+                da matrícula devem ser realizadas pelos
+                respectivos processos autorizados.
+
+            </p>
+
+            <div class="fin-form-actions">
+
+                <button
+                    type="submit"
+                    class="fin-btn fin-btn-primary">
+
+                    Salvar alterações
+
+                </button>
+
+                <a
+                    href="<?= $h($baseUrl) ?>?acao=visualizar&amp;id=<?= (int) $aluno['id'] ?>"
+                    class="fin-btn fin-btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+(function () {
+
+    const telefone =
+        document.getElementById('telefone');
+
+    if (!telefone) {
+        return;
+    }
+
+    telefone.addEventListener('input', function () {
+
+        const n = telefone.value
+            .replace(/\D/g, '')
+            .slice(0, 11);
+
+        if (n.length < 3) {
+
+            telefone.value = n.length
+                ? '(' + n
+                : '';
+
+            return;
+        }
+
+        const ddd = n.slice(0, 2);
+
+        const restante = n.slice(2);
+
+        const tamanho = n.length > 10 ? 5 : 4;
+
+        telefone.value =
+            '(' + ddd + ') ' +
+            restante.slice(0, tamanho) +
+            (
+                restante.length > tamanho
+                    ? '-' + restante.slice(tamanho)
+                    : ''
+            );
+
+    });
+
+})();
+</script>
 
 <?php include __DIR__ . '/../shared/footer.php'; ?>

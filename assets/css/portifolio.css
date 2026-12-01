@@ -9,8 +9,9 @@
     padding: 0 6%;
     background-color: var(--portfolio-secondary);
     border-bottom: 1px solid color-mix(in srgb, var(--portfolio-primary) 30%, transparent);
-    position: relative;
-    z-index: 100;
+    position: sticky;
+    top: 0;
+    z-index: 9999;
     flex-wrap: nowrap;
 }
 
@@ -595,6 +596,43 @@
     border-radius: 10px;
 }
 
+/* formularios da matricula */
+.portfolio-input {
+    background-color: #222 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #fff !important;
+    border-radius: 8px !important;
+    padding: 12px 15px !important;
+    transition: 0.3s ease;
+}
+.portfolio-input:focus {
+    border-color: var(--portfolio-primary) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--portfolio-primary) 30%, transparent) !important;
+}
+
+.filial-radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: 0.3s ease;
+    width: 100%;
+}
+.filial-radio-label:hover {
+    border-color: var(--portfolio-primary);
+    background: rgba(255, 255, 255, 0.1);
+}
+.filial-radio-label input[type="radio"] {
+    width: auto !important;
+    margin: 0 !important;
+    accent-color: var(--portfolio-primary);
+    transform: scale(1.2);
+}
+
 /* responsivo modalidades */
 @media (max-width: 1000px) {
     .modalidades-grid {
@@ -874,13 +912,13 @@
     transition: 0.25s ease;
 }
 
-.plano-card:nth-child(2) .plano-btn {
+.plano-card.plano-card-destaque .plano-btn {
     color: #000000;
     background-color: var(--portfolio-primary);
     border-color: var(--portfolio-primary);
 }
 
-.plano-card:nth-child(2) .plano-btn:hover {
+.plano-card.plano-card-destaque .plano-btn:hover {
     filter: brightness(0.9);
 }
 
@@ -892,13 +930,13 @@
 }
 
 /* destaque do plano central */
-.plano-card:nth-child(2) {
+.plano-card.plano-card-destaque {
     border: 2px solid var(--portfolio-primary);
     transform: scale(1.03);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
 }
 
-.plano-card:nth-child(2):hover {
+.plano-card.plano-card-destaque:hover {
     transform: scale(1.03) translateY(-6px);
 }
 
@@ -937,7 +975,7 @@
     box-shadow: 0 0 12px color-mix(in srgb, var(--portfolio-primary) 55%, transparent);
 }
 
-.plano-card:nth-child(2)::after {
+.plano-card.plano-card-destaque::after {
     height: 6px;
     left: 18px;
     right: 18px;
@@ -1075,6 +1113,82 @@
     color: #000000;
     transform: translateX(4px);
 }
+
+/* unidades - acao e mapa */
+.unidades-acao {
+    text-align: center;
+    margin: 60px 0 30px;
+}
+
+.unidades-texto-geral {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.unidades-mapa {
+    background-color: color-mix(in srgb, var(--portfolio-secondary) 80%, #222);
+    border-radius: 12px;
+    padding: 40px;
+    margin: 0 auto;
+    max-width: 1000px;
+    border: 1px solid color-mix(in srgb, var(--portfolio-primary) 30%, transparent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.unidades-mapa-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.unidades-mapa-texto {
+    text-align: center;
+}
+
+.unidades-mapa-texto h3 {
+    color: var(--portfolio-primary);
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+}
+
+.unidades-mapa-texto p {
+    color: #cbd5e1;
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+}
+
+.unidades-mapa-btn {
+    background-color: var(--portfolio-primary);
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.unidades-mapa-btn:hover {
+    background-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px color-mix(in srgb, var(--portfolio-primary) 50%, transparent);
+}
+
+.unidades-mapa-box {
+    width: 100%;
+    height: 350px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--portfolio-primary) 50%, transparent);
+}
+
 
 .portfolio-sobre {
     padding: 95px 8% 105px;
@@ -2402,4 +2516,837 @@
     border-top: 1px solid color-mix(in srgb,
             var(--portfolio-primary) 70%,
             transparent);
+}
+/* Logo e nome da academia no header */
+.portfolio-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.portfolio-header-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.portfolio-logo h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+/* Header responsivo */
+@media (max-width: 600px) {
+    .portfolio-header-logo {
+        width: 36px;
+        height: 36px;
+    }
+
+    .portfolio-logo h1 {
+        font-size: 18px;
+    }
+}
+/* Footer com informações mais visíveis */
+.footer-conteudo {
+    padding-top: 48px;
+    padding-bottom: 28px;
+}
+
+.footer-marca {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.footer-logo {
+    width: 62px;
+    height: 62px;
+    object-fit: contain;
+}
+
+.footer-nome-marca {
+    margin: 0;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.footer-coluna h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.footer-links a,
+.footer-contatos a {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.footer-base p,
+.footer-base a {
+    font-size: 12px;
+}
+
+/* Marca do rodapé: logo maior e nome abaixo */
+.footer-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.footer-logo-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.footer-nome-marca {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Ajuste para telas menores */
+@media (max-width: 768px) {
+    .footer-logo {
+        width: 75px;
+        height: 75px;
+    }
+
+    .footer-nome-marca {
+        font-size: 20px;
+    }
+
+    .footer-marca {
+        margin-bottom: 28px;
+    }
+}
+
+/* =========================================
+   RESPONSIVIDADE - PLANOS E UNIDADES
+========================================= */
+
+/* TABLETS */
+@media (max-width: 900px) {
+
+    /* Planos: 2 colunas */
+    .planos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .plano-card {
+        min-width: 0;
+        padding: 32px 22px 26px;
+    }
+
+    /* Unidades: 2 colunas */
+    .unidades-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .unidades-cabecalho {
+        margin: 0 0 35px;
+    }
+
+    /* Remove o aumento do plano central */
+    .plano-card.plano-card-destaque {
+        transform: none;
+    }
+
+    .plano-card.plano-card-destaque:hover {
+        transform: translateY(-5px);
+    }
+}
+
+
+/* CELULARES */
+@media (max-width: 600px) {
+
+    /* Seções */
+    .portfolio-planos,
+    .portfolio-unidades {
+        padding: 65px 5%;
+    }
+
+    /* Cabeçalhos */
+    .planos-cabecalho,
+    .unidades-cabecalho {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 30px;
+    }
+
+    .planos-cabecalho h2,
+    .unidades-cabecalho h2 {
+        font-size: clamp(28px, 8vw, 36px);
+        line-height: 1.15;
+    }
+
+    .planos-cabecalho p,
+    .unidades-cabecalho p {
+        font-size: 15px;
+    }
+
+    /* Planos: 1 coluna */
+    .planos-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .plano-card {
+        width: 100%;
+        min-height: auto;
+        padding: 35px 22px 28px;
+        box-sizing: border-box;
+    }
+
+    .plano-card.plano-card-destaque {
+        transform: none;
+    }
+
+    .plano-card.plano-card-destaque:hover {
+        transform: translateY(-4px);
+    }
+
+    /* Unidades: 1 coluna */
+    .unidades-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .unidade-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .unidade-conteudo {
+        padding: 18px;
+    }
+
+    .unidade-info li {
+        align-items: flex-start;
+        overflow-wrap: anywhere;
+    }
+
+    .unidade-btn {
+        box-sizing: border-box;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .unidades-texto-geral {
+        font-size: 1.1rem;
+        line-height: 1.4;
+    }
+}
+
+
+/* CELULARES PEQUENOS */
+@media (max-width: 380px) {
+
+    .portfolio-planos,
+    .portfolio-unidades {
+        padding: 55px 4%;
+    }
+
+    .plano-card {
+        padding: 32px 18px 25px;
+    }
+
+    .unidade-conteudo {
+        padding: 15px;
+    }
+
+    .plano-preco strong {
+        font-size: 30px;
+    }
+}
+
+/* =========================================
+   GYMFLOW - EFEITOS E INTERATIVIDADE
+========================================= */
+
+/* Rolagem suave ao clicar nos links das seções */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+/* =========================================
+   ANIMAÇÃO AO ROLAR A PÁGINA
+========================================= */
+
+.portfolio-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.7s ease,
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.portfolio-reveal.reveal-visivel {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================
+   CARDS - EFEITO PREMIUM
+========================================= */
+
+.modalidade-card,
+.plano-card,
+.unidade-card,
+.sobre-card {
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Destaque suave ao passar o mouse */
+@media (hover: hover) and (pointer: fine) {
+
+    .modalidade-card:hover,
+    .plano-card:hover,
+    .unidade-card:hover,
+    .sobre-card:hover {
+        box-shadow:
+            0 12px 30px rgba(0, 0, 0, 0.35),
+            0 0 18px
+            color-mix(
+                in srgb,
+                var(--portfolio-primary) 12%,
+                transparent
+            );
+    }
+
+    .modalidade-card:hover,
+    .unidade-card:hover,
+    .sobre-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .modalidade-card:hover .modalidade-imagem img,
+    .unidade-card:hover .unidade-imagem img {
+        transform: scale(1.04);
+    }
+}
+
+/* Imagens dos cards */
+.modalidade-imagem img,
+.unidade-imagem img {
+    transition: transform 0.5s ease;
+}
+
+/* =========================================
+   BARRA DE PROGRESSO DOURADA
+========================================= */
+
+.gymflow-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 0%;
+    height: 3px;
+
+    background: var(--portfolio-primary);
+
+    box-shadow:
+        0 0 8px
+        color-mix(
+            in srgb,
+            var(--portfolio-primary) 60%,
+            transparent
+        );
+
+    z-index: 10000;
+    pointer-events: none;
+}
+
+/* =========================================
+   BOTÃO VOLTAR AO TOPO
+========================================= */
+
+.gymflow-voltar-topo {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--portfolio-primary);
+    border-radius: 50%;
+
+    background: var(--portfolio-primary);
+    color: #000000;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+    z-index: 9997;
+}
+
+.gymflow-voltar-topo.visivel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.gymflow-voltar-topo:hover {
+    box-shadow: 0 0 20px
+        color-mix(
+            in srgb,
+            var(--portfolio-primary) 45%,
+            transparent
+        );
+    transform: translateY(-4px);
+}
+
+/* =========================================
+   ACESSIBILIDADE - REDUZIR MOVIMENTO
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .portfolio-reveal,
+    .modalidade-card,
+    .plano-card,
+    .unidade-card,
+    .sobre-card,
+    .modalidade-imagem img,
+    .unidade-imagem img {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* Ajustes para celular */
+@media (max-width: 600px) {
+
+    .gymflow-voltar-topo {
+        width: 42px;
+        height: 42px;
+        right: 16px;
+        bottom: 16px;
+        font-size: 22px;
+    }
+
+    .gymflow-scroll-progress {
+        height: 3px;
+    }
+}
+/* Entrada suave dos elementos */
+.portfolio-reveal {
+    opacity: 0;
+    transform: translateY(5px);
+
+    transition:
+        opacity 1.2s ease,
+        transform 1.2s ease;
+
+    will-change: opacity, transform;
+}
+
+.portfolio-reveal.reveal-visivel {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ==========================================
+   CARROSSEL DE FEEDBACKS
+========================================== */
+
+.feedback-carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+}
+
+.feedback-carousel-viewport {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.feedback-carousel-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.feedback-carousel-track {
+    display: flex !important;
+    gap: 22px;
+    width: 100%;
+    grid-template-columns: none !important;
+}
+
+.feedback-carousel-track .feedback-card {
+    flex: 0 0 calc((100% - 44px) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
+    box-sizing: border-box;
+}
+
+/* Setas */
+
+.feedback-carousel-seta {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--portfolio-primary);
+    background: transparent;
+
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 50%;
+
+    font-size: 16px;
+    cursor: pointer;
+
+    transition:
+        color 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.feedback-carousel-seta:hover {
+    color: #000;
+    background: var(--portfolio-primary);
+    border-color: var(--portfolio-primary);
+}
+
+.feedback-carousel-seta:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* Indicadores */
+
+.feedback-carousel-indicadores {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.feedback-carousel-indicador {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(212, 175, 55, 0.3);
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        transform 0.3s ease;
+}
+
+.feedback-carousel-indicador.ativo {
+    background: var(--portfolio-primary);
+    transform: scale(1.25);
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .feedback-carousel-track .feedback-card {
+        flex-basis: calc((100% - 22px) / 2);
+    }
+}
+
+/* Celular */
+
+@media (max-width: 600px) {
+    .feedback-carousel {
+        gap: 8px;
+    }
+
+    .feedback-carousel-seta {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+        font-size: 13px;
+    }
+
+    .feedback-carousel-track .feedback-card {
+        flex-basis: 100%;
+    }
+
+    .feedback-carousel-track {
+        gap: 14px;
+    }
+}
+
+/* Footer com entrada quase imperceptível */
+
+.portfolio-footer.portfolio-reveal {
+    transform: none;
+    opacity: 0.85;
+
+    transition:
+        opacity 1.8s ease;
+}
+
+.portfolio-footer.portfolio-reveal.reveal-visivel {
+    opacity: 1;
+    transform: none;
+}
+/* ==========================================
+   MAPA DAS UNIDADES - ESTÉTICA GYMFLOW
+========================================== */
+
+/* Suaviza as cores do mapa */
+.leaflet-tile-pane {
+    filter:
+        saturate(0.72)
+        brightness(0.94)
+        contrast(1.03);
+}
+
+/* Acabamento do mapa */
+.leaflet-container {
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ==========================================
+   CABEÇALHO E MENU MOBILE DO PORTFÓLIO
+========================================== */
+
+.portfolio-header {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+}
+
+.portfolio-header .portfolio-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+.portfolio-header .portfolio-header-logo {
+    display: block;
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.portfolio-header .portfolio-logo h1 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.portfolio-link-sair {
+    margin-left: 10px;
+}
+
+.portfolio-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    background: transparent;
+    border: 1px solid var(--portfolio-primary);
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.portfolio-menu-toggle span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    margin: 3px 0;
+    background: var(--portfolio-primary);
+    border-radius: 3px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+@media (max-width: 600px) {
+    .portfolio-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 5%;
+        position: sticky;
+        top: 0;
+        z-index: 9999;
+    }
+
+    .portfolio-header .portfolio-logo {
+        width: auto;
+        flex: 1;
+        flex-basis: auto;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .portfolio-header .portfolio-header-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .portfolio-header .portfolio-logo h1 {
+        font-size: 17px;
+        white-space: normal;
+    }
+
+    .portfolio-menu-toggle {
+        display: flex;
+        order: 2;
+    }
+
+    .portfolio-header .portfolio-acoes {
+        order: 3;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .portfolio-header .portfolio-acoes a {
+        box-sizing: border-box;
+        width: 100%;
+        margin-left: 0 !important;
+        text-align: center;
+    }
+
+    .portfolio-header .portfolio-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 5% 18px;
+        background: var(--portfolio-secondary);
+        border-top: 1px solid color-mix(in srgb, var(--portfolio-primary) 30%, transparent);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+        z-index: 9998;
+    }
+
+    .portfolio-header.menu-aberto .portfolio-nav {
+        display: block;
+    }
+
+    .portfolio-header .portfolio-nav ul {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow: visible;
+    }
+
+    .portfolio-header .portfolio-nav li {
+        width: 100%;
+        margin: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .portfolio-header .portfolio-nav a {
+        display: block;
+        padding: 14px 5px;
+        font-size: 15px;
+        color: #ffffff;
+        white-space: normal;
+    }
+
+    .portfolio-header .portfolio-nav a:hover {
+        color: var(--portfolio-primary);
+    }
+
+    .portfolio-header.menu-aberto .portfolio-menu-toggle span:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+
+    .portfolio-header.menu-aberto .portfolio-menu-toggle span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .portfolio-header.menu-aberto .portfolio-menu-toggle span:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+}
+
+@media (max-width: 380px) {
+    .portfolio-header .portfolio-logo h1 {
+        font-size: 15px;
+    }
+
+    .portfolio-menu-toggle {
+        width: 40px;
+        height: 40px;
+    }
+
+    .portfolio-header .portfolio-acoes {
+        grid-template-columns: 1fr;
+    }
 }

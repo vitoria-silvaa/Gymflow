@@ -1,0 +1,709 @@
+/* ==========================================
+   GYMFLOW - PORTFÓLIO ADMINISTRATIVO
+   Estilos exclusivos do painel de gestão
+========================================== */
+
+/* 1. ESTRUTURA DA PÁGINA */
+
+.portfolio-admin-page {
+    width: 100%;
+    max-width: 1500px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 28px 32px 52px;
+    color: var(--ui-texto);
+    font-size: 14px;
+}
+
+.portfolio-admin-page .portfolio-admin-form,
+.portfolio-admin-page .portfolio-admin-editor,
+.portfolio-admin-page .portfolio-admin-editor-content {
+    width: 100%;
+    min-width: 0;
+}
+
+/* 2. CABEÇALHO */
+
+.portfolio-admin-page .portfolio-admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0 0 24px;
+    padding: 0 0 22px;
+    border-bottom: 1px solid var(--ui-borda);
+    background: transparent;
+}
+
+.portfolio-admin-page .portfolio-admin-header h1 {
+    margin: 4px 0 7px;
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 750;
+    color: var(--ui-texto);
+}
+
+.portfolio-admin-page .portfolio-admin-header p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ui-texto-suave);
+}
+
+.portfolio-admin-page .portfolio-admin-eyebrow {
+    color: var(--cor-primaria);
+    letter-spacing: .09em;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.portfolio-admin-page .portfolio-admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* 3. BOTÕES PRINCIPAIS */
+
+.portfolio-admin-page .portfolio-admin-save,
+.portfolio-admin-page .portfolio-admin-preview-link,
+.portfolio-admin-page .portfolio-admin-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 17px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--ui-transicao),
+        border-color var(--ui-transicao),
+        color var(--ui-transicao);
+}
+
+.portfolio-admin-page .portfolio-admin-save {
+    background-color: var(--ui-botao-fundo);
+    color: var(--ui-botao-texto);
+    border: 1px solid transparent;
+}
+
+.portfolio-admin-page .portfolio-admin-save:hover {
+    background-color: var(--ui-botao-fundo-hover);
+    color: var(--ui-botao-texto);
+}
+
+.portfolio-admin-page .portfolio-admin-preview-link {
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+}
+
+.portfolio-admin-page .portfolio-admin-preview-link:hover {
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border-color: var(--cor-borda-forte);
+}
+
+/* 4. ABAS DE NAVEGAÇÃO */
+
+.portfolio-admin-page .portfolio-admin-tabs {
+    overflow-x: auto;
+    margin: 0 0 22px;
+    padding: 0;
+    border-bottom: 1px solid var(--ui-borda);
+}
+
+.portfolio-admin-page .portfolio-admin-tabs ul {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.portfolio-admin-page .portfolio-admin-tabs li {
+    margin: 0;
+    padding: 0;
+}
+
+.portfolio-admin-page .portfolio-admin-tabs .tab-btn {
+    appearance: none;
+    display: block;
+    margin: 0;
+    padding: 12px 17px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 7px 7px 0 0;
+    background-color: transparent;
+    color: var(--ui-texto-suave);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.portfolio-admin-page .portfolio-admin-tabs .tab-btn:hover,
+.portfolio-admin-page .portfolio-admin-tabs .tab-btn.is-active {
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+}
+
+.portfolio-admin-page .portfolio-admin-tabs .tab-btn.is-active {
+    border-bottom-color: var(--cor-primaria);
+}
+
+/* 5. CONTEÚDO DAS ABAS */
+
+.portfolio-admin-page .tab-content {
+    display: none;
+    min-width: 0;
+    padding: 25px 28px 30px;
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-card);
+}
+
+.portfolio-admin-page .tab-content.is-active {
+    display: block;
+}
+
+.portfolio-admin-page .tab-content > h2,
+.portfolio-admin-page .tab-content > header h2 {
+    margin: 0 0 22px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ui-texto);
+}
+
+.portfolio-admin-page .tab-content > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 17px;
+    border-bottom: 1px solid var(--ui-borda);
+}
+
+.portfolio-admin-page .tab-content > header h2 {
+    margin: 0;
+}
+
+.portfolio-admin-page .tab-content > header p {
+    margin: 5px 0 0;
+    color: var(--ui-texto-suave);
+}
+
+.portfolio-admin-page .tab-content h3,
+.portfolio-admin-page .tab-content h4 {
+    color: var(--ui-texto);
+    font-weight: 700;
+}
+
+.portfolio-admin-page .tab-content h3 {
+    margin: 24px 0 12px;
+    font-size: 17px;
+}
+
+.portfolio-admin-page .tab-content h4 {
+    margin: 22px 0 12px;
+    font-size: 15px;
+}
+
+.portfolio-admin-page .tab-content > div:not([id]):not(.portfolio-admin-items) {
+    margin-bottom: 18px;
+}
+
+/* 6. CAMPOS DO FORMULÁRIO */
+
+.portfolio-admin-page .tab-content label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--ui-texto);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.portfolio-admin-page .tab-content input:not([type="checkbox"], [type="hidden"]),
+.portfolio-admin-page .tab-content textarea,
+.portfolio-admin-page .tab-content select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-input-borda);
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    transition: border-color var(--ui-transicao);
+}
+
+.portfolio-admin-page .tab-content input:not([type="checkbox"], [type="hidden"]):hover,
+.portfolio-admin-page .tab-content textarea:hover,
+.portfolio-admin-page .tab-content select:hover {
+    border-color: var(--cor-borda-forte);
+}
+
+.portfolio-admin-page .tab-content textarea {
+    min-height: 93px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.portfolio-admin-page .tab-content input::placeholder,
+.portfolio-admin-page .tab-content textarea::placeholder {
+    color: var(--ui-texto-suave);
+}
+
+.portfolio-admin-page .tab-content select option {
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+}
+
+/* 7. SELETORES DE CORES */
+
+.portfolio-admin-page .tab-content input[type="color"] {
+    width: 85px;
+    height: 45px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+/* 8. UPLOAD DE ARQUIVOS */
+
+.portfolio-admin-page .tab-content input[type="file"] {
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+.portfolio-admin-page .tab-content input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 7px 12px;
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ui-transicao);
+}
+
+.portfolio-admin-page .tab-content input[type="file"]::file-selector-button:hover {
+    background-color: var(--cor-superficie-secundaria);
+}
+
+/* 9. ACESSIBILIDADE */
+
+.portfolio-admin-page .tab-content input:focus-visible,
+.portfolio-admin-page .tab-content select:focus-visible,
+.portfolio-admin-page .tab-content textarea:focus-visible,
+.portfolio-admin-page .tab-content button:focus-visible,
+.portfolio-admin-page .portfolio-admin-tabs button:focus-visible,
+.portfolio-admin-page .portfolio-admin-preview-link:focus-visible,
+.portfolio-admin-page .portfolio-admin-save:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+/* 10. CHECKBOXES */
+
+.portfolio-admin-page .tab-content input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+.portfolio-admin-page .tab-content label:has(> input[type="checkbox"]),
+.portfolio-admin-page .tab-content label:has(> .toggle-switch) {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.portfolio-admin-page .tab-content label:has(> input[type="checkbox"]) {
+    gap: 9px;
+    width: fit-content;
+    margin: 0;
+}
+
+.portfolio-admin-page .tab-content label:has(> .toggle-switch) {
+    gap: 12px;
+}
+
+/* 11. IMAGENS E DIVISORES */
+
+.portfolio-admin-page .tab-content img {
+    display: block;
+    width: auto;
+    max-width: min(100%, 240px);
+    max-height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.portfolio-admin-page .tab-content hr {
+    height: 1px;
+    margin: 25px 0;
+    border: 0;
+    background-color: var(--ui-borda);
+}
+
+/* 12. CARDS E GRUPOS DE CAMPOS */
+
+.portfolio-admin-page .tab-content fieldset {
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 20px;
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+}
+
+.portfolio-admin-page .tab-content fieldset legend {
+    padding: 0 9px;
+    font-weight: 700;
+    color: var(--ui-texto);
+}
+
+.portfolio-admin-page .tab-content fieldset > div {
+    margin: 0 0 15px;
+    min-width: 0;
+}
+
+.portfolio-admin-page .tab-content fieldset > div:last-child {
+    margin-bottom: 0;
+}
+
+.portfolio-admin-page .portfolio-admin-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.portfolio-admin-page .portfolio-admin-items .portfolio-admin-item {
+    margin: 0;
+}
+
+/* 13. BOTÃO ADICIONAR */
+
+.portfolio-admin-page .portfolio-admin-add {
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--cor-primaria);
+}
+
+.portfolio-admin-page .portfolio-admin-add:hover {
+    background-color: var(--cor-primaria-suave);
+    color: var(--ui-texto);
+}
+
+/* 14. BOTÕES DE REMOÇÃO */
+
+.portfolio-admin-page .portfolio-admin-remove,
+.portfolio-admin-page .portfolio-admin-item button[onclick^="removerItem"] {
+    padding: 8px 12px;
+    background-color: var(--cor-perigo-fundo);
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+        background-color var(--ui-transicao),
+        color var(--ui-transicao),
+        border-color var(--ui-transicao);
+}
+
+.portfolio-admin-page .portfolio-admin-remove:hover,
+.portfolio-admin-page .portfolio-admin-item button[onclick^="removerItem"]:hover {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.portfolio-admin-page .portfolio-admin-item > div:first-child:has(> button[onclick^="removerItem"]) {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* 15. AVALIAÇÕES DOS ALUNOS */
+
+.portfolio-admin-page #tab-feedbacks .portfolio-admin-item > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.portfolio-admin-page #tab-feedbacks .portfolio-admin-item > p {
+    margin: 12px 0;
+    padding: 12px;
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border-radius: 7px;
+    font-style: italic;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.portfolio-admin-page #tab-feedbacks .portfolio-admin-item small {
+    color: var(--ui-texto-suave);
+}
+
+.portfolio-admin-page #tab-feedbacks .portfolio-admin-item label:has(.toggle-switch) {
+    padding: 9px 12px;
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: 8px;
+}
+
+/* 16. INTERRUPTOR DE ATIVAÇÃO */
+
+.portfolio-admin-page .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.portfolio-admin-page .tab-content .toggle-switch input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.portfolio-admin-page .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--cor-borda-forte);
+    border-radius: 30px;
+    transition: background-color var(--ui-transicao);
+    pointer-events: none;
+}
+
+.portfolio-admin-page .toggle-slider::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    width: 16px;
+    height: 16px;
+    background-color: var(--cor-branca);
+    border-radius: 50%;
+    transition:
+        transform var(--ui-transicao),
+        background-color var(--ui-transicao);
+}
+
+.portfolio-admin-page .toggle-switch input:checked + .toggle-slider {
+    background-color: var(--cor-primaria);
+}
+
+.portfolio-admin-page .toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(18px);
+    background-color: var(--cor-sobre-primaria);
+}
+
+.portfolio-admin-page .toggle-switch input:focus-visible + .toggle-slider {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+/* 17. MENSAGENS DE STATUS */
+
+.portfolio-admin-page .mensagem-status {
+    position: static;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    min-height: 0;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    box-shadow: none;
+    font-size: 14px;
+}
+
+.portfolio-admin-page .mensagem-status strong {
+    display: block;
+    margin-bottom: 2px;
+    color: inherit;
+}
+
+.portfolio-admin-page .portfolio-admin-header .mensagem-status p {
+    margin: 0;
+    font-size: 13px;
+    color: inherit;
+}
+
+.portfolio-admin-page .mensagem-icone {
+    flex-shrink: 0;
+    font-weight: 800;
+}
+
+.portfolio-admin-page .mensagem-status.mensagem-sucesso {
+    background-color: var(--cor-sucesso-fundo);
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.portfolio-admin-page .mensagem-status.mensagem-erro {
+    background-color: var(--cor-perigo-fundo);
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* 18. ESTADOS NO TEMA ESCURO */
+
+:root[data-theme="dark"]
+.portfolio-admin-page .mensagem-status.mensagem-sucesso {
+    background-color: #15372a;
+    color: #86efac;
+    border-color: #286344;
+}
+
+:root[data-theme="dark"]
+.portfolio-admin-page .mensagem-status.mensagem-erro,
+
+:root[data-theme="dark"]
+.portfolio-admin-page .portfolio-admin-remove,
+
+:root[data-theme="dark"]
+.portfolio-admin-page .portfolio-admin-item button[onclick^="removerItem"] {
+    background-color: #3f2027;
+    color: #fca5a5;
+    border-color: #7f3540;
+}
+
+:root[data-theme="dark"]
+.portfolio-admin-page .portfolio-admin-remove:hover,
+
+:root[data-theme="dark"]
+.portfolio-admin-page .portfolio-admin-item button[onclick^="removerItem"]:hover {
+    background-color: #57272f;
+    color: #fecaca;
+}
+
+/* 19. ELEMENTOS OCULTOS */
+
+.portfolio-admin-page #removidos-container {
+    display: none;
+}
+
+/* 20. RESPONSIVIDADE */
+
+@media (max-width: 1080px) {
+
+    .portfolio-admin-page .portfolio-admin-items {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .portfolio-admin-page {
+        padding: 20px 16px 35px;
+    }
+
+    .portfolio-admin-page .portfolio-admin-header h1 {
+        font-size: 24px;
+    }
+
+    .portfolio-admin-page .portfolio-admin-header-actions {
+        width: 100%;
+    }
+
+    .portfolio-admin-page .portfolio-admin-header-actions > * {
+        flex: 1;
+    }
+
+    .portfolio-admin-page .tab-content {
+        padding: 18px 15px 24px;
+    }
+
+    .portfolio-admin-page .tab-content fieldset {
+        padding: 16px 12px;
+    }
+}
+
+/* Configuracao do plano em destaque */
+
+.portfolio-admin-page .portfolio-destaque-config {
+    margin: 16px 0 24px;
+    padding: 18px;
+    background: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: 8px;
+}
+
+.portfolio-admin-page .portfolio-destaque-config p {
+    margin: 6px 0 12px;
+    color: var(--ui-texto-suave);
+    font-size: 13px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles select {
+    flex: 1;
+    min-width: 180px;
+    min-height: 40px;
+    background: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-borda);
+    border-radius: 6px;
+}
+
+.portfolio-admin-page .portfolio-destaque-controles button {
+    width: auto;
+    white-space: nowrap;
+}
+
+.portfolio-admin-page .portfolio-destaque-config .portfolio-destaque-sucesso {
+    color: var(--cor-sucesso);
+    margin-top: 12px;
+}
+
+.portfolio-admin-page .portfolio-destaque-config .portfolio-destaque-erro {
+    color: var(--cor-perigo);
+    margin-top: 12px;
+}

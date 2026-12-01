@@ -9,35 +9,53 @@ $instagramRodape = trim($config['instagram_url'] ?? '');
 $facebookRodape = trim($config['facebook_url'] ?? '');
 $tiktokRodape = trim($config['tiktok_url'] ?? '');
 $whatsappRodape = trim($config['whatsapp_url'] ?? '');
+
+$urlSiteBase = !empty($portfolioUrl)
+    ? $portfolioUrl
+    : (BASE_URL . '/index.php' . (!empty($company_id) ? '?id=' . (int) $company_id : ''));
 ?>
 
 <footer class="portfolio-footer">
     <div class="footer-linha-topo"></div>
 
     <div class="footer-conteudo">
+
+        <!-- Logo e nome da academia -->
         <div class="footer-marca">
+
             <?php if ($logoMarca !== ''): ?>
-                <a href="#inicio" class="footer-logo-link" aria-label="Voltar ao início">
+                <a
+                    href="<?= htmlspecialchars($urlSiteBase) ?>#inicio"
+                    class="footer-logo-link"
+                    aria-label="Voltar ao início"
+                >
                     <img
                         src="<?= htmlspecialchars($logoMarca) ?>"
-                        alt=""
+                        alt="Logo da academia"
                         class="footer-logo"
                         onerror="this.style.display='none';"
                     >
                 </a>
             <?php endif; ?>
+
+            <h2 class="footer-nome-marca">
+                <?= htmlspecialchars($nomeMarca) ?>
+            </h2>
+
         </div>
 
+        <!-- Informações do rodapé -->
         <div class="footer-grid">
+
             <div class="footer-coluna">
                 <h3>Navegue</h3>
 
                 <nav class="footer-links" aria-label="Navegação do rodapé">
-                    <a href="#inicio">Home</a>
-                    <a href="#unidades">Unidades</a>
-                    <a href="#modalidades">Modalidades</a>
-                    <a href="#sobre">Sobre nós</a>
-                    <a href="#contato">Contato</a>
+                    <a href="<?= htmlspecialchars($urlSiteBase) ?>#inicio">Home</a>
+                    <a href="<?= htmlspecialchars($urlSiteBase) ?>#unidades">Unidades</a>
+                    <a href="<?= htmlspecialchars($urlSiteBase) ?>#modalidades">Modalidades</a>
+                    <a href="<?= htmlspecialchars($urlSiteBase) ?>#sobre">Sobre nós</a>
+                    <a href="<?= htmlspecialchars($urlSiteBase) ?>#contato">Contato</a>
                 </nav>
             </div>
 
@@ -107,16 +125,19 @@ $whatsappRodape = trim($config['whatsapp_url'] ?? '');
                     <?php endif; ?>
                 </div>
             </div>
+
         </div>
 
+        <!-- Parte inferior do rodapé -->
         <div class="footer-base">
             <p>
                 © <?= date('Y') ?> <?= htmlspecialchars($nomeMarca) ?>.
                 Todos os direitos reservados.
             </p>
 
-            <a href="#inicio">Voltar ao topo ↑</a>
+          
         </div>
+
     </div>
 
     <?php if ($whatsappRodape !== ''): ?>

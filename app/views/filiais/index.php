@@ -1,6 +1,15 @@
 <?php
+if (!isset($csrfCadastro) || !is_string($csrfCadastro) || $csrfCadastro === '') {
+    http_response_code(403);
+    exit('Acesso nao autorizado.');
+}
+
 if (!isset($filiais)) {
-    header("Location: " . BASE_URL . "/app/controllers/FilialController.php?acao=listar");
+    header(
+        "Location: " .
+            BASE_URL .
+            "/app/controllers/FilialController.php?acao=listar"
+    );
     exit;
 }
 
@@ -10,69 +19,95 @@ if (!isset($filiais)) {
 $mensagem = $_GET['mensagem'] ?? '';
 
 $tituloPagina = "Filiais";
+
 include __DIR__ . '/../shared/header.php';
 include __DIR__ . '/../shared/sidebar.php';
-
 ?>
+
+<link
+    rel="stylesheet"
+    href="<?= BASE_URL ?>/assets/css/jorge-financeiro.css">
+<link
+    rel="stylesheet"
+    href="<?= BASE_URL ?>/assets/css/filiais.css">
 
 <main class="filiais-page">
 
     <?php if ($mensagem !== ''): ?>
+
         <div class="mensagem-sucesso">
-            <span class="mensagem-sucesso-icone">✓</span>
-            <span><?= htmlspecialchars($mensagem) ?></span>
+            <span>
+                <?= htmlspecialchars(
+                    $mensagem,
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>
+            </span>
         </div>
+
     <?php endif; ?>
 
-    <script>
-        setTimeout(function() {
-            const mensagem = document.querySelector('.mensagem-sucesso');
-
-            if (mensagem) {
-                mensagem.style.opacity = '0';
-
-                setTimeout(function() {
-                    mensagem.remove();
-                }, 300);
-            }
-        }, 3000);
-    </script>
-
     <div class="filiais-topo">
+
         <div class="filiais-titulo">
-            <h1>Filiais</h1>
-            <p>Gerencie as unidades da sua rede.</p>
+
+            <h1>
+                Filiais
+            </h1>
+
+            <p>
+                Gerencie as unidades da sua rede.
+            </p>
+
         </div>
 
         <div class="filiais-acoes">
+
             <form
                 method="GET"
                 action="<?= BASE_URL ?>/app/controllers/FilialController.php">
-                <input type="hidden" name="acao" value="listar">
 
-                <select name="status" onchange="this.form.submit()">
-                    <option value="" <?= $statusFiltro === '' ? 'selected' : '' ?>>
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="listar">
+
+                <select
+                    name="status"
+                    class="fin-select filiais-filtro-select"
+                    onchange="this.form.submit()">
+
+                    <option
+                        value=""
+                        <?= $statusFiltro === '' ? 'selected' : '' ?>>
                         Todos
                     </option>
 
-                    <option value="Ativa" <?= $statusFiltro === 'Ativa' ? 'selected' : '' ?>>
+                    <option
+                        value="Ativa"
+                        <?= $statusFiltro === 'Ativa' ? 'selected' : '' ?>>
                         Ativo
                     </option>
 
-                    <option value="Inativa" <?= $statusFiltro === 'Inativa' ? 'selected' : '' ?>>
+                    <option
+                        value="Inativa"
+                        <?= $statusFiltro === 'Inativa' ? 'selected' : '' ?>>
                         Inativo
                     </option>
+
                 </select>
+
             </form>
 
             <a
                 class="fin-btn fin-btn-primary"
                 href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=cadastrar">
-                + &nbsp; Nova Filial
+                + Nova Filial
             </a>
-        </div>
-    </div>
 
+        </div>
+
+    </div>
 
     <div class="cards-container">
 
@@ -91,56 +126,155 @@ include __DIR__ . '/../shared/sidebar.php';
                     <div class="card-header">
 
                         <h2>
-                            <?= htmlspecialchars($filial['nome']) ?>
+                            <?= htmlspecialchars(
+                                $filial['nome'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
                         </h2>
 
-                        <span class="badge <?= $filial['ativo'] ? 'ativa' : 'inativa' ?>">
+                        <span
+                            class="badge <?= $filial['ativo'] ? 'ativa' : 'inativa' ?>">
                             <?= $filial['ativo'] ? 'Ativa' : 'Inativa' ?>
                         </span>
 
                     </div>
 
-
                     <div class="card-body">
 
                         <p>
-                            <span>CNPJ:</span>
-                            <?= htmlspecialchars($filial['cnpj']) ?>
+
+                            <span>
+                                CNPJ:
+                            </span>
+
+                            <?= htmlspecialchars(
+                                $filial['cnpj'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
                         </p>
 
                         <p>
-                            <span>Telefone:</span>
-                            <?= htmlspecialchars($filial['telefone']) ?>
+
+                            <span>
+                                Telefone:
+                            </span>
+
+                            <?= htmlspecialchars(
+                                $filial['telefone'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
                         </p>
 
+                        <?php if (!empty($filial['email'])): ?>
+
+                            <p>
+
+                                <span>
+                                    E-mail:
+                                </span>
+
+                                <?= htmlspecialchars(
+                                    $filial['email'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
+                            </p>
+
+                        <?php endif; ?>
+
+                        <?php if (!empty($filial['endereco'])): ?>
+
+                            <p>
+
+                                <span>
+                                    Endereço:
+                                </span>
+
+                                <?= htmlspecialchars(
+                                    $filial['endereco'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
+                                <?php if (!empty($filial['numero'])): ?>
+
+                                    ,
+                                    <?= htmlspecialchars(
+                                        $filial['numero'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
+
+                                <?php endif; ?>
+
+                                <?php if (!empty($filial['complemento'])): ?>
+
+                                    (
+                                    <?= htmlspecialchars(
+                                        $filial['complemento'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
+                                    )
+
+                                <?php endif; ?>
+
+                            </p>
+
+                        <?php endif; ?>
+
                         <p>
-                            <span>Responsável:</span>
-                            <?= htmlspecialchars($filial['responsavel']) ?>
+
+                            <span>
+                                Responsável:
+                            </span>
+
+                            <?= htmlspecialchars(
+                                $filial['responsavel'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
                         </p>
 
                     </div>
 
-
                     <div class="card-footer">
 
                         <a
-                            class="btn-editar"
+                            class="fin-btn fin-btn-secondary"
                             href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=editar&id=<?= $filial['id'] ?>">
-                            ✎ &nbsp; Editar
+                            Editar
                         </a>
 
-                        <a
-                            href="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status&id=<?= $filial['id'] ?>"
-                            class="<?= $filial['ativo'] ? 'btn-inativar' : 'btn-ativar' ?>">
-                            ⏻ &nbsp;
-                            <?= $filial['ativo'] ? 'Inativar' : 'Ativar' ?>
-                        </a>
+                        <form
+                            method="POST"
+                            action="<?= BASE_URL ?>/app/controllers/FilialController.php?acao=alternar_status"
+                            style="flex:1;margin:0">
+                            <input
+                                type="hidden"
+                                name="csrf_cadastro"
+                                value="<?= htmlspecialchars($csrfCadastro, ENT_QUOTES, 'UTF-8') ?>">
 
-                        <a
-                            href="#"
-                            class="btn-historico">
-                            ↶ &nbsp; Histórico
-                        </a>
+                            <input
+                                type="hidden"
+                                name="id"
+                                value="<?= (int) $filial['id'] ?>">
+
+                            <button
+                                type="submit"
+                                class="fin-btn <?= $filial['ativo'] ? 'fin-btn-danger fin-btn-inativar' : 'fin-btn-primary' ?>"
+                                style="width:100%;justify-content:center">
+                                <?= $filial['ativo'] ? 'Inativar' : 'Ativar' ?>
+                            </button>
+
+                        </form>
 
                     </div>
 
@@ -154,4 +288,8 @@ include __DIR__ . '/../shared/sidebar.php';
 
 </main>
 
-<?php include __DIR__ . '/../shared/footer.php'; ?>
+<script src="<?= BASE_URL ?>/assets/js/filiais.js" defer></script>
+
+<?php
+include __DIR__ . '/../shared/footer.php';
+?>

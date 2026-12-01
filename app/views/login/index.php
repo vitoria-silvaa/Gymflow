@@ -1,21 +1,179 @@
 <?php
+// GYMFLOW - TELA DE LOGIN
+// app/views/login/index.php
+
 if (!isset($erro)) {
-    header("Location: " . BASE_URL . "/app/controllers/LoginController.php?acao=login");
+    header(
+        'Location: ' . BASE_URL .
+        '/app/controllers/LoginController.php?acao=login'
+    );
     exit;
 }
+
+$erro = $erro ?? '';
+$email = $email ?? '';
+
+$loginCorPrimaria = $loginCorPrimaria ?? '#ffb000';
+$loginCorSecundaria = $loginCorSecundaria ?? '#0b0b0b';
+$loginNomeAcademia = $loginNomeAcademia ?? '';
+
+$validarCorLogin = static function ($cor, $padrao) {
+    return is_string($cor)
+        && preg_match('/^#[0-9a-fA-F]{6}$/', $cor)
+        ? $cor
+        : $padrao;
+};
+
+$loginCorPrimaria = $validarCorLogin(
+    $loginCorPrimaria,
+    '#ffb000'
+);
+
+$loginCorSecundaria = $validarCorLogin(
+    $loginCorSecundaria,
+    '#0b0b0b'
+);
+
+$contrasteLogin = static function ($hex) {
+    $hex = ltrim($hex, '#');
+
+    $r = hexdec(substr($hex, 0, 2)) / 255;
+    $g = hexdec(substr($hex, 2, 2)) / 255;
+    $b = hexdec(substr($hex, 4, 2)) / 255;
+
+    $linearizar = static function ($canal) {
+        return $canal <= 0.04045
+            ? $canal / 12.92
+            : (($canal + 0.055) / 1.055) ** 2.4;
+    };
+
+    $luminancia =
+        0.2126 * $linearizar($r) +
+        0.7152 * $linearizar($g) +
+        0.0722 * $linearizar($b);
+
+    $contrasteEscuro = ($luminancia + 0.05) / 0.05;
+    $contrasteBranco = 1.05 / ($luminancia + 0.05);
+
+    return $contrasteEscuro >= $contrasteBranco
+        ? '#000000'
+        : '#ffffff';
+};
+
+$loginTextoPrimaria = $contrasteLogin($loginCorPrimaria);
+
+// Identificação do portfólio de origem.
+
+$empresaInformada =
+    $_GET['empresa']
+    ?? $_POST['empresa']
+    ?? null;
+
+$empresaId = filter_var(
+    $empresaInformada,
+    FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1]]
+);
+
+if ($empresaId === false || $empresaId === null) {
+    $empresaId = filter_var(
+        $_SESSION['company_id'] ?? null,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+}
+
+if ($empresaId === false || $empresaId === null) {
+
+    $referencia = $_SERVER['HTTP_REFERER'] ?? '';
+
+    if ($referencia !== '') {
+
+        $partes = parse_url($referencia);
+
+        $hostAtual = $_SERVER['HTTP_HOST'] ?? '';
+        $hostReferencia = $partes['host'] ?? '';
+
+        $hostAtual = strtolower(
+            explode(':', $hostAtual)[0]
+        );
+
+        $hostReferencia = strtolower($hostReferencia);
+
+        $caminhoReferencia = $partes['path'] ?? '';
+        $caminhoEsperado = BASE_URL . '/index.php';
+
+        if (
+            $hostAtual !== '' &&
+            $hostReferencia === $hostAtual &&
+            $caminhoReferencia === $caminhoEsperado
+        ) {
+
+            parse_str(
+                $partes['query'] ?? '',
+                $parametrosReferencia
+            );
+
+            $empresaId = filter_var(
+                $parametrosReferencia['id'] ?? null,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+        }
+    }
+}
+
+$siteUrl = BASE_URL . '/index.php';
+
+if ($empresaId !== false && $empresaId !== null) {
+    $siteUrl .= '?id=' . (int) $empresaId;
+}
+
+$escaparLogin = static function ($valor) {
+    return htmlspecialchars(
+        (string) $valor,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+};
+
+$loginCssPath = __DIR__ . '/../../../assets/css/login.css';
+
+$loginCssVersao = is_file($loginCssPath)
+    ? filemtime($loginCssPath)
+    : '1';
+
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login - GymCore</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/login.css?v=<?php echo filemtime(__DIR__ . '/../../../assets/css/login.css'); ?>">
+    <title>Entrar | GymFlow</title>
+
+    <link
+        rel="stylesheet"
+        href="<?= BASE_URL ?>/assets/css/global.css">
+
+    <link
+        rel="stylesheet"
+        href="<?= BASE_URL ?>/assets/css/login.css?v=<?= $loginCssVersao ?>">
+
+    <style>
+        .login-page {
+            --portfolio-primary: <?= $loginCorPrimaria ?>;
+            --portfolio-secondary: <?= $loginCorSecundaria ?>;
+            --portfolio-on-primary: <?= $loginTextoPrimaria ?>;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -24,94 +182,95 @@ if (!isset($erro)) {
 
         <div class="login-container">
 
-            <!-- =========================
-                 LADO ESQUERDO
-            ========================== -->
+            <!-- COLUNA ESQUERDA -->
 
             <section class="login-first-column">
 
-                <!-- Marca -->
                 <div class="login-brand">
                     GYM<span>FLOW</span>
                 </div>
 
-
-                <!-- Conteúdo -->
                 <div class="login-left-content">
 
-                    <!-- Voltar -->
                     <a
-                        href="<?= BASE_URL ?>/index.php"
+                        href="<?= $escaparLogin($siteUrl) ?>"
                         class="login-back-link">
 
-                        <span class="back-arrow">←</span>
-
-                        Voltar para o site
+                        Voltar ao site
 
                     </a>
 
-
-                    <!-- Linha decorativa -->
                     <div class="login-title-line"></div>
 
-
-                    <!-- Apresentação -->
                     <div class="login-introduction">
 
-                        <h1 class="login-title">
-                            Gestão completa para sua
-                            <span>rede de academias.</span>
-                        </h1>
+                        <?php if ($loginNomeAcademia !== ''): ?>
 
-                        <p class="login-description">
-                            Multi-tenant, multi-filial e multi-cargo.
-                            Tudo o que você precisa para administrar,
-                            acompanhar e fazer sua rede crescer.
-                        </p>
+                            <h1 class="login-title">
+
+                                Bem-vindo à
+
+                                <span>
+                                    <?= $escaparLogin($loginNomeAcademia) ?>
+                                </span>
+
+                            </h1>
+
+                            <p class="login-description">
+
+                                Entre na sua conta para acompanhar
+                                suas atividades e acessar os serviços
+                                disponíveis na sua academia.
+
+                            </p>
+
+                        <?php else: ?>
+
+                            <h1 class="login-title">
+
+                                Seu espaço de
+
+                                <span>gestão e evolução.</span>
+
+                            </h1>
+
+                            <p class="login-description">
+
+                                Uma plataforma integrada para
+                                administradores, colaboradores e alunos.
+                                Acesse sua conta para continuar.
+
+                            </p>
+
+                        <?php endif; ?>
 
                     </div>
 
-
-                    <!-- Benefícios -->
                     <div class="login-features">
 
                         <div class="login-feature">
 
-                            <div class="feature-icon">
-                                ◈
-                            </div>
-
                             <div>
-                                <strong>Mais controle</strong>
-                                <span>Gestão centralizada</span>
+                                <strong>Organização</strong>
+                                <span>Informações centralizadas</span>
                             </div>
 
                         </div>
 
-
                         <div class="login-feature">
 
-                            <div class="feature-icon">
-                                ◇
-                            </div>
-
                             <div>
-                                <strong>Mais segurança</strong>
-                                <span>Acesso protegido</span>
+                                <strong>Segurança</strong>
+                                <span>Acesso individual</span>
                             </div>
 
                         </div>
 
-
                         <div class="login-feature">
 
-                            <div class="feature-icon">
-                                ⚡
-                            </div>
-
                             <div>
-                                <strong>Mais resultados</strong>
-                                <span>Decisões inteligentes</span>
+                                <strong>Praticidade</strong>
+                                <span>Tudo em um só lugar</span>
                             </div>
 
                         </div>
@@ -122,34 +281,24 @@ if (!isset($erro)) {
 
             </section>
 
-
-            <!-- =========================
-                 LADO DIREITO
-            ========================== -->
+            <!-- COLUNA DIREITA -->
 
             <section class="login-second-column">
 
-                <!-- Luz decorativa -->
-                <div class="login-background-glow"></div>
-
-
-                <!-- =========================
-                     CARD DE LOGIN
-                ========================== -->
+                <div
+                    class="login-background-glow"
+                    aria-hidden="true"></div>
 
                 <div class="login-form-container">
 
-                    <!-- Linha luminosa -->
-                    <div class="login-card-glow"></div>
+                    <div
+                        class="login-card-glow"
+                        aria-hidden="true"></div>
 
-
-                    <!-- Marca dentro do card -->
                     <div class="form-brand">
                         GYM<span>FLOW</span>
                     </div>
 
-
-                    <!-- Cabeçalho -->
                     <header class="login-header">
 
                         <h2 class="login-form-title">
@@ -157,16 +306,11 @@ if (!isset($erro)) {
                         </h2>
 
                         <p class="login-form-description">
-                            Acesse o sistema e continue gerenciando
-                            sua rede de academias.
+                            Informe suas credenciais para
+                            acessar seu painel.
                         </p>
 
                     </header>
-
-
-                    <!-- =========================
-                         MENSAGEM DE ERRO
-                    ========================== -->
 
                     <?php if (!empty($erro)): ?>
 
@@ -174,57 +318,62 @@ if (!isset($erro)) {
                             class="login-alert login-alert-error"
                             role="alert">
 
-                            <?php echo htmlspecialchars($erro); ?>
+                            <?= $escaparLogin($erro) ?>
 
                         </div>
 
                     <?php endif; ?>
 
-
-                    <!-- =========================
-                         FORMULÁRIO
-                    ========================== -->
+                    <!-- FORMULÁRIO -->
 
                     <form
                         action=""
                         method="POST"
                         class="login-form">
 
+                        <?php if (
+                            $empresaId !== false &&
+                            $empresaId !== null
+                        ): ?>
+
+                            <input
+                                type="hidden"
+                                name="empresa"
+                                value="<?= (int) $empresaId ?>">
+
+                        <?php endif; ?>
 
                         <!-- E-MAIL -->
+
                         <div class="form-group">
 
                             <label
                                 for="email"
                                 class="form-label">
 
-                                E-mail ou usuário
+                                E-mail
 
                             </label>
 
-
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    @
-                                </span>
 
                                 <input
                                     type="email"
                                     class="form-input"
                                     id="email"
                                     name="email"
-                                    value="<?php echo htmlspecialchars($email ?? ''); ?>"
-                                    placeholder="Digite seu e-mail ou usuário"
-                                    autocomplete="email"
+                                    value="<?= $escaparLogin($email) ?>"
+                                    placeholder="Digite seu e-mail"
+                                    autocomplete="username"
+                                    maxlength="255"
                                     required>
 
                             </div>
 
                         </div>
 
-
                         <!-- SENHA -->
+
                         <div class="form-group">
 
                             <label
@@ -235,12 +384,7 @@ if (!isset($erro)) {
 
                             </label>
 
-
                             <div class="input-wrapper">
-
-                                <span class="input-icon">
-                                    •
-                                </span>
 
                                 <input
                                     type="password"
@@ -251,14 +395,16 @@ if (!isset($erro)) {
                                     autocomplete="current-password"
                                     required>
 
-
                                 <button
                                     type="button"
                                     class="password-toggle"
-                                    onclick="togglePassword()"
-                                    aria-label="Mostrar senha">
+                                    id="passwordToggle"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false">
 
-                                    <span id="password-icon">
+                                    <span
+                                        id="password-icon"
+                                        aria-hidden="true">
                                         ◉
                                     </span>
 
@@ -268,8 +414,8 @@ if (!isset($erro)) {
 
                         </div>
 
-
                         <!-- OPÇÕES -->
+
                         <div class="login-options">
 
                             <label class="remember-me">
@@ -279,12 +425,9 @@ if (!isset($erro)) {
                                     name="lembrar"
                                     value="1">
 
-                                <span>
-                                    Lembrar de mim
-                                </span>
+                                <span>Lembrar de mim</span>
 
                             </label>
-
 
                             <a
                                 href="<?= BASE_URL ?>/app/controllers/LoginController.php?acao=esqueci_senha"
@@ -296,36 +439,25 @@ if (!isset($erro)) {
 
                         </div>
 
+                        <!-- ENTRAR -->
 
-                        <!-- BOTÃO -->
                         <button
                             type="submit"
                             class="login-submit-button">
 
-                            <span>
-                                Entrar
-                            </span>
-
-                            <span class="button-arrow">
-                                →
-                            </span>
+                            <span>Entrar</span>
 
                         </button>
 
                     </form>
 
-
-                    <!-- =========================
-                         RODAPÉ DO CARD
-                    ========================== -->
-
                     <div class="login-footer">
 
                         <span>
-                            Novo por aqui?
+                            Precisa de ajuda com seu acesso?
                         </span>
 
-                        <a href="<?= BASE_URL ?>/index.php#contato">
+                        <a href="<?= $escaparLogin($siteUrl) ?>#contato">
                             Entre em contato
                         </a>
 
@@ -339,31 +471,7 @@ if (!isset($erro)) {
 
     </main>
 
-
-    <!-- =========================
-         MOSTRAR / OCULTAR SENHA
-    ========================== -->
-
-    <script>
-        function togglePassword() {
-
-            const senha = document.getElementById("senha");
-            const icon = document.getElementById("password-icon");
-
-            if (senha.type === "password") {
-
-                senha.type = "text";
-                icon.textContent = "○";
-
-            } else {
-
-                senha.type = "password";
-                icon.textContent = "◉";
-
-            }
-
-        }
-    </script>
+    <script src="<?= BASE_URL ?>/assets/js/login.js" defer></script>
 
 </body>
 

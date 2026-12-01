@@ -1,37 +1,154 @@
 <?php
+// Se alguém abrir esta página direto, sem passar pelo controller, manda pro controller
 if (!isset($funcionario)) {
-    $id = $_GET['id'] ?? null;
-    header("Location: " . BASE_URL . "/app/controllers/FuncionarioController.php?acao=visualizar" . ($id ? "&id=" . $id : ""));
+    $link = BASE_URL . "/app/controllers/FuncionarioController.php?acao=visualizar";
+
+    // Se veio um id na URL, manda ele junto
+    if (isset($_GET['id'])) {
+        $link = $link . "&id=" . $_GET['id'];
+    }
+
+    header("Location: " . $link);
     exit;
 }
-/** @var array $funcionario */
-/** @var array|false $filial_vinculada */
 
 $tituloPagina = "Visualizar Funcionário";
 include __DIR__ . '/../shared/header.php';
 include __DIR__ . '/../shared/sidebar.php';
+
+// Endereço do controller, para não repetir nos links
+$controller = BASE_URL . "/app/controllers/FuncionarioController.php";
+
+// Dados de contato (se estiver vazio, mostra "Não informado")
+$email    = 'Não informado';
+$telefone = 'Não informado';
+$endereco = 'Não informado';
+
+if (!empty($funcionario['email'])) {
+    $email = $funcionario['email'];
+}
+if (!empty($funcionario['telefone'])) {
+    $telefone = $funcionario['telefone'];
+}
+if (!empty($funcionario['endereco'])) {
+    $endereco = $funcionario['endereco'];
+}
+
+// Para o link do WhatsApp, o telefone precisa ter só números
+$numeroWhats = '';
+if (!empty($funcionario['telefone'])) {
+    $numeroWhats = str_replace([' ', '(', ')', '-'], '', $funcionario['telefone']);
+}
 ?>
 
-<h1>Detalhes do Funcionário</h1>
-<a href="<?= BASE_URL ?>/app/controllers/FuncionarioController.php?acao=listar">Voltar para a Lista</a>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/jorge-financeiro.css">
 
-<br><br>
+<!-- Estilos só desta página -->
 
-<section style="background-color: #f9f9f9; padding: 20px; border-radius: 5px; border: 1px solid #ddd; max-width: 600px;">
-    <p><strong>ID:</strong> <?php echo htmlspecialchars($funcionario['id']); ?></p>
-    <p><strong>Nome Completo:</strong> <?php echo htmlspecialchars($funcionario['name']); ?></p>
-    <p><strong>E-mail:</strong> <?php echo htmlspecialchars($funcionario['email']); ?></p>
-    <p><strong>Perfil de Acesso (Cargo):</strong> <?php echo htmlspecialchars($funcionario['role']); ?></p>
-        <?php if ($filial_vinculada): ?>
-            <?= htmlspecialchars($filial_vinculada['nome']) ?>
-            <?= !empty($filial_vinculada['cnpj']) ? '(CNPJ: ' . htmlspecialchars($filial_vinculada['cnpj']) . ')' : '' ?>
-        <?php else: ?>
-            Nenhuma
-        <?php endif; ?>
-    </p>
-</section>
 
-<br>
-<a href="<?= BASE_URL ?>/app/controllers/FuncionarioController.php?acao=editar&id=<?php echo $funcionario['id']; ?>">Editar Cadastro</a>
+<main class="conteudo financeiro-page">
+
+    <!-- Título e botões de voltar e editar -->
+    <div class="fin-page-header">
+        <div class="fin-header-info">
+            <h1>Detalhes do Funcionário</h1>
+            <p>Visualizando informações de <?= htmlspecialchars($funcionario['name']) ?></p>
+        </div>
+        <div class="fin-header-actions func-header-actions">
+            <a href="<?= $controller ?>?acao=listar" class="fin-btn fin-btn-secondary">Voltar</a>
+            <a href="<?= $controller ?>?acao=editar&id=<?= $funcionario['id'] ?>" class="fin-btn fin-btn-primary">Editar Cadastro</a>
+        </div>
+    </div>
+
+    <div class="fin-table-card ui-card-pad-24">
+
+        <!-- Nome, cargo e botões de contato -->
+        <div class="func-detalhe-topo">
+            <div>
+                <h2 class="func-detalhe-nome"><?= htmlspecialchars($funcionario['name']) ?></h2>
+                <span class="fin-status-badge fin-status-ativo"><?= htmlspecialchars($funcionario['role']) ?></span>
+            </div>
+
+            <div class="func-detalhe-contatos">
+
+                <!-- WhatsApp (só aparece se tiver telefone) -->
+                <?php if ($numeroWhats != ''): ?>
+                    <a href="https://wa.me/55<?= $numeroWhats ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="WhatsApp"
+                        class="icone icone-whats">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                    </a>
+                <?php endif; ?>
+
+                <!-- E-mail (abre o Gmail já com o destinatário) -->
+                <?php if (!empty($funcionario['email'])): ?>
+                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=<?= rawurlencode($funcionario['email']) ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="E-mail"
+                        class="icone">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                    </a>
+                <?php endif; ?>
+
+            </div>
+        </div>
+
+        <!-- Duas colunas: contato e informações do sistema -->
+        <div class="func-detalhe-grid">
+
+            <div>
+                <h3 class="titulo-bloco">Contato</h3>
+
+                <div class="info">
+                    <span class="info-nome">E-mail</span>
+                    <span class="info-valor"><?= htmlspecialchars($email) ?></span>
+                </div>
+
+                <div class="info">
+                    <span class="info-nome">Telefone</span>
+                    <span class="info-valor"><?= htmlspecialchars($telefone) ?></span>
+                </div>
+
+                <div>
+                    <span class="info-nome">Endereço</span>
+                    <span class="info-valor"><?= htmlspecialchars($endereco) ?></span>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="titulo-bloco">Informações do Sistema</h3>
+
+                <div class="info">
+                    <span class="info-nome">ID no Sistema</span>
+                    <span class="info-valor">#<?= $funcionario['id'] ?></span>
+                </div>
+
+                <div class="info">
+                    <span class="info-nome">Vínculo de Unidade</span>
+                    <span class="info-valor">
+                        <?php if ($filial_vinculada): ?>
+                            <?= htmlspecialchars($filial_vinculada['nome']) ?>
+
+                            <?php if (!empty($filial_vinculada['cnpj'])): ?>
+                                <br><small class="func-detalhe-cnpj">CNPJ: <?= htmlspecialchars($filial_vinculada['cnpj']) ?></small>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            Nenhuma
+                        <?php endif; ?>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
 
 <?php include __DIR__ . '/../shared/footer.php'; ?>

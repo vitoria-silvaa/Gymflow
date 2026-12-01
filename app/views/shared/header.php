@@ -1,101 +1,615 @@
 <?php
+// =============================================
+// GYMFLOW - HEADER GLOBAL
+// app/views/shared/header.php
+// =============================================
 
-$nomePainel = $_SESSION['nome_painel'] ?? 'Gymflow';
-$titulo = $tituloPagina ?? 'Dashboard';
+// =============================================
+// 1. INFORMAÇÕES DO SISTEMA
+// =============================================
+
+$role = $_SESSION['usuario_role'] ?? '';
+
 $usuario = $_SESSION['usuario_nome'] ?? 'Usuário';
-$role = $_SESSION['usuario_role'] ?? 'Admin';
 
-$corPrimaria = $_SESSION['cor_primaria'] ?? '#10b981';
-$corSecundaria = $_SESSION['cor_secundaria'] ?? '#000000';
-$tema = $_SESSION['tema'] ?? 'light';
+$titulo = $tituloPagina ?? 'Dashboard';
+
+$identidadeAlunoDisponivel = false;
+
+// =============================================
+// 2. IDENTIDADE INSTITUCIONAL DO ALUNO
+// =============================================
+
+if ($role === 'Aluno') {
+
+    require_once __DIR__ .
+        '/../../models/IdentidadePortalAluno.php';
+
+    $identidadeAluno =
+        identidadePadraoPortalAluno();
+
+    try {
+
+        require_once __DIR__ .
+            '/../../models/Database.php';
+
+        $identidadeAluno =
+            carregarIdentidadePortalAluno($pdo);
+
+        $identidadeAlunoDisponivel = true;
+    } catch (Throwable $e) {
+
+        error_log(
+            '[GymFlow][IdentidadeAluno] ' .
+                $e->getMessage()
+        );
+    }
+
+    // Atualiza somente a identidade visual da sessão.
+
+    foreach (
+        $identidadeAluno as $chave => $valor
+    ) {
+        $_SESSION[$chave] = $valor;
+    }
+
+    // Token exclusivo para troca de tema.
+
+    if (
+        empty($_SESSION['tema_aluno_csrf']) ||
+        !is_string($_SESSION['tema_aluno_csrf'])
+    ) {
+
+        $_SESSION['tema_aluno_csrf'] =
+            bin2hex(random_bytes(32));
+    }
+}
+
+// =============================================
+// IDENTIDADE INSTITUCIONAL DOS FUNCIONARIOS
+// =============================================
+
+if (in_array(
+    $role,
+    ['Professor', 'Recepcao'],
+    true
+)) {
+
+    require_once __DIR__ .
+        '/../../models/IdentidadeInstitucional.php';
+
+    $identidadeInterna =
+        identidadePadraoPortalAluno();
+
+    try {
+
+        require_once __DIR__ .
+            '/../../models/Database.php';
+
+        $identidadeInterna =
+            carregarIdentidadePainelInterno($pdo);
+    } catch (Throwable $e) {
+
+        error_log(
+            '[GymFlow][IdentidadeInstitucional] ' .
+                $e->getMessage()
+        );
+    }
+
+    foreach (
+        $identidadeInterna as $chave => $valor
+    ) {
+
+        $_SESSION[$chave] = $valor;
+    }
+}
+
+// =============================================
+// 3. IDENTIDADE VISUAL DO PAINEL
+// =============================================
+
+$nomePainel =
+    $_SESSION['nome_painel'] ?? 'Gymflow';
+
+$corPrimaria =
+    $_SESSION['cor_primaria'] ?? '#ffb000';
+
+$corSecundaria =
+    $_SESSION['cor_secundaria'] ?? '#111827';
+
+$temaPainel =
+    $_SESSION['tema'] ?? 'dark';
+
+// =============================================
+// 4. VALIDAR CORES
+// =============================================
+
+function validarCorGymflow(mixed $cor, string $padrao): string
+{
+    if (!is_string($cor)) {
+        return $padrao;
+    }
+
+    $cor = trim($cor);
+
+    return preg_match(
+        '/^#[0-9a-fA-F]{6}$/',
+        $cor
+    ) ? $cor : $padrao;
+}
+
+$corPrimaria = validarCorGymflow(
+    $corPrimaria,
+    '#ffb000'
+);
+
+$corSecundaria = validarCorGymflow(
+    $corSecundaria,
+    '#111827'
+);
+
+// =============================================
+// 5. CONTRASTE AUTOMÁTICO
+// =============================================
+
+function corTextoContrasteGymflow(string $hex): string
+{
+    $hex = ltrim($hex, '#');
+
+    $r = hexdec(substr($hex, 0, 2)) / 255;
+    $g = hexdec(substr($hex, 2, 2)) / 255;
+    $b = hexdec(substr($hex, 4, 2)) / 255;
+
+    $linearizar = static function ($canal) {
+
+        return $canal <= 0.04045
+            ? $canal / 12.92
+            : (($canal + 0.055) / 1.055) ** 2.4;
+    };
+
+    $luminancia =
+        0.2126 * $linearizar($r) +
+        0.7152 * $linearizar($g) +
+        0.0722 * $linearizar($b);
+
+    $contrasteComBranco =
+        1.05 / ($luminancia + 0.05);
+
+    $contrasteComEscuro =
+        ($luminancia + 0.05) / 0.05;
+
+    return $contrasteComEscuro >= $contrasteComBranco
+        ? '#000000'
+        : '#ffffff';
+}
+
+$textoSobrePrimaria =
+    corTextoContrasteGymflow($corPrimaria);
+
+$textoSobreSecundaria =
+    corTextoContrasteGymflow($corSecundaria);
+
+// =============================================
+// 6. APARÊNCIA DO PAINEL
+// =============================================
+
+$temaPainel = $temaPainel === 'dark'
+    ? 'dark'
+    : 'light';
+
+if ($temaPainel === 'dark') {
+
+    $corFundoHeader = $corSecundaria;
+    $corTextoHeader = $textoSobreSecundaria;
+    $corBordaHeader = '#334155';
+} else {
+
+    $corFundoHeader = '#ffffff';
+    $corTextoHeader = '#111827';
+    $corBordaHeader = '#e2e8f0';
+}
+
+// =============================================
+// 7. CONFIGURAÇÕES DA TROCA DE TEMA
+// =============================================
+
+$proximoTema = $temaPainel === 'dark'
+    ? 'light'
+    : 'dark';
+
+$rotuloTema = $proximoTema === 'dark'
+    ? 'Ativar tema escuro'
+    : 'Ativar tema claro';
+
+$iconeTema = $proximoTema === 'dark'
+    ? 'moon'
+    : 'sun';
+
+$acaoAtual = $_GET['acao'] ?? 'aluno';
+
+$acoesPortal = [
+    'aluno',
+    'treinos',
+    'faturas',
+    'contratos',
+    'avaliacao',
+    'meus_dados',
+    'minhas_medidas'
+];
+
+if (!in_array(
+    $acaoAtual,
+    $acoesPortal,
+    true
+)) {
+    $acaoAtual = 'aluno';
+}
+
+// =============================================
+// 8. FUNÇÕES AUXILIARES
+// =============================================
+
+$escapar = static function ($valor) {
+
+    return htmlspecialchars(
+        (string) $valor,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+};
+
+// =============================================
+// 9. VERSIONAMENTO DOS ARQUIVOS CSS
+// =============================================
+
+$versionarCss = static function ($url) {
+
+    $prefixo = BASE_URL . '/assets/css/';
+
+    if (!str_starts_with($url, $prefixo)) {
+        return $url;
+    }
+
+    $partes = parse_url($url);
+
+    if ($partes === false) {
+        return $url;
+    }
+
+    $caminhoUrl = $partes['path'] ?? '';
+
+    $arquivo = substr(
+        $caminhoUrl,
+        strlen($prefixo)
+    );
+
+    if (!preg_match(
+        '/^[a-zA-Z0-9_-]+\.css$/',
+        $arquivo
+    )) {
+        return $url;
+    }
+
+    $caminho = dirname(__DIR__, 3) .
+        '/assets/css/' .
+        $arquivo;
+
+    if (!is_file($caminho)) {
+        return $url;
+    }
+
+    $versao = filemtime($caminho);
+
+    if ($versao === false) {
+        return $url;
+    }
+
+    $parametros = [];
+
+    parse_str(
+        $partes['query'] ?? '',
+        $parametros
+    );
+
+    $parametros['v'] = $versao;
+
+    $urlVersionada = $caminhoUrl .
+        '?' .
+        http_build_query($parametros);
+
+    if (isset($partes['fragment'])) {
+
+        $urlVersionada .=
+            '#' . $partes['fragment'];
+    }
+
+    return $urlVersionada;
+};
+
+$carregarCss = static function (
+    $arquivo
+) use ($versionarCss) {
+
+    return $versionarCss(
+        BASE_URL .
+            '/assets/css/' .
+            $arquivo
+    );
+};
+
+$cssEspecifico = $cssEspecifico ?? null;
+
+if (!empty($cssEspecifico)) {
+
+    $cssEspecifico =
+        $versionarCss($cssEspecifico);
+}
 
 ?>
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html
+    lang="pt-BR"
+    data-theme="<?= $escapar($temaPainel) ?>">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
     <title>
-        <?= htmlspecialchars($nomePainel) ?> |
-        <?= htmlspecialchars($titulo) ?>
+        <?= $escapar($nomePainel) ?> |
+        <?= $escapar($titulo) ?>
     </title>
 
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/layout.css?v=<?= time() ?>">
+    <!-- CSS GLOBAL -->
+
+    <link
+        rel="stylesheet"
+        href="<?= $escapar(
+                    $carregarCss('global.css')
+                ) ?>">
+
+    <!-- LAYOUT -->
+
+    <link
+        rel="stylesheet"
+        href="<?= $escapar(
+                    $carregarCss('layout.css')
+                ) ?>">
+
+    <!-- PORTAL DO ALUNO -->
+
     <?php if ($role === 'Aluno'): ?>
-        <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/portal.css?v=<?= time() ?>">
-        <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/treinos.css?v=<?= time() ?>">
+
+        <link
+            rel="stylesheet"
+            href="<?= $escapar(
+                        $carregarCss('portal.css')
+                    ) ?>">
+
+        <link
+            rel="stylesheet"
+            href="<?= $escapar(
+                        $carregarCss('treinos.css')
+                    ) ?>">
+
     <?php endif; ?>
+
+    <!-- CADASTROS -->
+
+    <link
+        rel="stylesheet"
+        href="<?= $escapar(
+                    $carregarCss('cadastros.css')
+                ) ?>">
+
+    <!-- CSS ESPECÍFICO -->
 
     <?php if (!empty($cssEspecifico)): ?>
-        <link rel="stylesheet" href="<?= htmlspecialchars($cssEspecifico) ?>?v=<?= time() ?>">
+
+        <link
+            rel="stylesheet"
+            href="<?= $escapar(
+                        $cssEspecifico
+                    ) ?>">
+
     <?php endif; ?>
 
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/cadastros.css?v=<?= time() ?>">
+    <!-- IDENTIDADE DO PORTAL -->
+
+    <?php if ($role === 'Aluno'): ?>
+
+        <link
+            rel="stylesheet"
+            href="<?= $escapar(
+                        $carregarCss('portal-identidade.css')
+                    ) ?>">
+
+    <?php endif; ?>
+
+    <!-- IDENTIDADE VISUAL DINÂMICA -->
 
     <style>
         :root {
-            --cor-primaria: <?= htmlspecialchars($corPrimaria) ?> !important;
-            --cor-primaria-hover: <?= htmlspecialchars($corPrimaria) ?> !important;
-            --cor-secundaria: <?= htmlspecialchars($corSecundaria) ?> !important;
-            --fin-primary: <?= htmlspecialchars($corPrimaria) ?> !important;
-            --fin-primary-dark: <?= htmlspecialchars($corPrimaria) ?> !important;
+            --cor-primaria: <?= $corPrimaria ?>;
+            --cor-secundaria: <?= $corSecundaria ?>;
+            --cor-sobre-primaria: <?= $textoSobrePrimaria ?>;
+            --cor-sobre-secundaria: <?= $textoSobreSecundaria ?>;
+            --header-fundo: <?= $corFundoHeader ?>;
+            --header-texto: <?= $corTextoHeader ?>;
+            --header-borda: <?= $corBordaHeader ?>;
+            --fin-primary: var(--cor-primaria);
+            --fin-primary-dark: var(--cor-primaria-hover);
         }
-
-        header h1 {
-            color: var(--cor-primaria) !important;
-        }
-
-        <?php if ($tema === 'dark'): ?>
-        body {
-            background-color: #f8fafc !important;
-            color: #111827 !important;
-        }
-        .header {
-            background-color: var(--cor-secundaria) !important;
-            color: #ffffff !important;
-            border-bottom: 1px solid rgba(0,0,0,0.1) !important;
-        }
-        .header h1 {
-            color: #ffffff !important;
-        }
-        <?php else: ?>
-        body {
-            background-color: #f8fafc !important;
-            color: #111827 !important;
-        }
-        .header {
-            background-color: #ffffff !important;
-            color: #111827 !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-        }
-        <?php endif; ?>
     </style>
+
+    <!-- Tratamento de imagens -->
+
+    <link
+        rel="stylesheet"
+        href="<?= BASE_URL ?>/assets/css/image-placeholder.css">
+
+    <script
+        src="<?= BASE_URL ?>/assets/js/image-placeholder.js"
+        defer>
+    </script>
+
+    <!-- PADRONIZAÇÃO VISUAL DOS PAINÉIS -->
+
+    <?php if ($role !== 'Aluno'): ?>
+
+        <link
+            rel="stylesheet"
+            href="<?= $escapar(
+                        $carregarCss('painel-identidade.css')
+                    ) ?>">
+
+    <?php endif; ?>
+
 </head>
 
-<body>
+<body class="<?= $role === 'Aluno'
+                    ? 'perfil-aluno'
+                    : '' ?>">
 
-    <div class="mobile-overlay" id="mobileOverlay" onclick="document.getElementById('appSidebar').classList.remove('open'); this.classList.remove('active');"></div>
+    <!-- OVERLAY MOBILE -->
+
+    <div
+        class="mobile-overlay"
+        id="mobileOverlay"
+        onclick="
+            document.getElementById('appSidebar')
+                .classList.remove('open');
+
+            this.classList.remove('active');
+        ">
+    </div>
+
+    <!-- CABEÇALHO -->
 
     <header class="header">
 
         <div class="header-esquerda">
-            <button class="mobile-toggle" onclick="document.getElementById('appSidebar').classList.toggle('open'); document.getElementById('mobileOverlay').classList.toggle('active');">
+
+            <button
+                type="button"
+                class="mobile-toggle"
+                aria-label="Abrir ou fechar o menu"
+                onclick="
+                    document.getElementById('appSidebar')
+                        .classList.toggle('open');
+
+                    document.getElementById('mobileOverlay')
+                        .classList.toggle('active');
+                ">
                 ☰
             </button>
-            <h1><?= htmlspecialchars($titulo) ?></h1>
+
+            <h1>
+                <?= $escapar($titulo) ?>
+            </h1>
+
         </div>
 
         <div class="header-direita">
 
+            <!-- TROCA DE TEMA EXCLUSIVA DO ALUNO -->
 
+            <?php if (
+                $role === 'Aluno' &&
+                $identidadeAlunoDisponivel
+            ): ?>
+
+                <form
+                    class="portal-tema-form"
+                    method="POST"
+                    action="<?= BASE_URL ?>/app/controllers/TemaAlunoController.php">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= $escapar(
+                                    $_SESSION['tema_aluno_csrf']
+                                ) ?>">
+
+                    <input
+                        type="hidden"
+                        name="tema"
+                        value="<?= $escapar(
+                                    $proximoTema
+                                ) ?>">
+
+                    <input
+                        type="hidden"
+                        name="acao_retorno"
+                        value="<?= $escapar(
+                                    $acaoAtual
+                                ) ?>">
+
+                    <?php if (
+                        $acaoAtual === 'faturas' &&
+                        is_string($_GET['aba'] ?? null)
+                    ): ?>
+
+                        <input
+                            type="hidden"
+                            name="aba"
+                            value="<?= $escapar(
+                                        $_GET['aba']
+                                    ) ?>">
+
+                    <?php endif; ?>
+
+                    <?php if (
+                        $acaoAtual === 'treinos' &&
+                        filter_var(
+                            $_GET['ficha'] ?? null,
+                            FILTER_VALIDATE_INT
+                        )
+                    ): ?>
+
+                        <input
+                            type="hidden"
+                            name="ficha"
+                            value="<?= (int) $_GET['ficha'] ?>">
+
+                    <?php endif; ?>
+                    <?php if (
+                        $acaoAtual === 'treinos' &&
+                        ($_GET['visualizacao'] ?? '') === 'frequencia'
+                    ): ?>
+
+                        <input
+                            type="hidden"
+                            name="visualizacao"
+                            value="frequencia">
+
+                    <?php endif; ?>
+                    <button
+                        type="submit"
+                        class="portal-tema-toggle"
+                        aria-label="<?= $escapar($rotuloTema) ?>"
+                        title="<?= $escapar($rotuloTema) ?>">
+
+                        <i data-lucide="<?= $escapar(
+                                            $iconeTema
+                                        ) ?>"></i>
+
+                    </button>
+
+                </form>
+
+            <?php endif; ?>
+
+            <!-- USUÁRIO -->
 
             <span>
-                <?= htmlspecialchars($usuario) ?>
-                (<?= htmlspecialchars($role) ?>)
+                <?= $escapar($usuario) ?>
+                (<?= $escapar($role) ?>)
             </span>
 
         </div>

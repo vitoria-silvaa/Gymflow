@@ -1,72 +1,242 @@
 <?php
+// ================================================
+// GYMFLOW - CONTROLLER DE AVALIAÇÕES
 // app/controllers/FeedbackController.php
+// ================================================
 
 require_once __DIR__ . '/../../config/sessao.php';
 require_once __DIR__ . '/../models/Database.php';
+require_once __DIR__ . '/../models/Feedback.php';
 
-// Só aceita envio pelo formulário
+// ================================================
+// 1. ROTAS DE RETORNO
+// ================================================
+
+$portalUrl = BASE_URL .
+    '/app/controllers/PortalAlunoController.php?acao=avaliacao';
+
+// "portal" será enviado pelo formulário do aluno.
+// O formulário público continuará usando "site".
+$origem = ($_POST['origem'] ?? 'site') === 'portal'
+    ? 'portal'
+    : 'site';
+
+$redirecionar = static function (
+    string $status
+) use ($origem, $portalUrl): void {
+
+    if ($origem === 'portal') {
+        header(
+            'Location: ' . $portalUrl .
+                '&avaliacao=' . urlencode($status)
+        );
+        exit;
+    }
+
+    $companyId = (int) ($_SESSION['company_id'] ?? 0);
+
+    $url = BASE_URL . '/';
+
+    if ($companyId > 0) {
+        $url .= '?id=' . $companyId .
+            '&feedback=' . urlencode($status);
+    } else {
+        $url .= '?feedback=' . urlencode($status);
+    }
+
+    header('Location: ' . $url . '#feedback');
+    exit;
+};
+
+// ================================================
+// 2. ACEITAR SOMENTE POST
+// ================================================
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: " . BASE_URL . "/#feedback");
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Método não permitido.');
+}
+
+// ================================================
+// 3. EXIGIR SESSÃO AUTENTICADA
+// ================================================
+
+$usuarioId = filter_var(
+    $_SESSION['usuario_id'] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+$companyId = filter_var(
+    $_SESSION['company_id'] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if (!$usuarioId) {
+    header(
+        'Location: ' . BASE_URL .
+            '/app/controllers/LoginController.php?acao=login'
+    );
     exit;
 }
 
-// Apenas usuários autenticados podem enviar feedback
-if (!isset($_SESSION['usuario_id']) || empty($_SESSION['usuario_nome'])) {
-    header("Location: " . BASE_URL . "/app/controllers/LoginController.php?acao=login");
-    exit;
+if (!$companyId || $companyId <= 0) {
+    http_response_code(403);
+    exit('Academia não identificada na sessão.');
 }
 
-$company_id = $_SESSION['company_id'] ?? (int)($_GET['id'] ?? 1);
+$usuarioId = (int) $usuarioId;
+$companyId = (int) $companyId;
 
-// Nome vem da sessão do usuário autenticado
-$nome = trim($_SESSION['usuario_nome']);
+// ================================================
+// 4. PROTEÇÃO CSRF
+// ================================================
+//
+// Os formulários do Portal do Aluno e do Site
+// Público devem enviar um campo oculto chamado:
+//
+// csrf_token
+//
+// cujo valor é armazenado na sessão em:
+//
+// $_SESSION['feedback_csrf_token']
+//
+// Vamos adicionar esse campo nas views
+// na próxima etapa.
+// ================================================
 
-$nota = (int)($_POST['nota'] ?? 0);
-$mensagem = trim($_POST['mensagem'] ?? '');
+$tokenSessao = $_SESSION['feedback_csrf_token'] ?? '';
+$tokenFormulario = $_POST['csrf_token'] ?? '';
+
+if (
+    !is_string($tokenSessao) ||
+    !is_string($tokenFormulario) ||
+    $tokenSessao === '' ||
+    $tokenFormulario === '' ||
+    !hash_equals($tokenSessao, $tokenFormulario)
+) {
+    http_response_code(419);
+    exit('Sessão de avaliação expirada ou inválida. ' .
+        'Atualize a página e tente novamente.');
+}
+
+// ================================================
+// 5. VALIDAR NOTA E COMENTÁRIO
+// ================================================
+
+$notaBruta = $_POST['nota'] ?? null;
+
+$nota = filter_var(
+    $notaBruta,
+    FILTER_VALIDATE_INT
+);
+
+$mensagemBruta = $_POST['mensagem'] ?? '';
+
+if (!is_string($mensagemBruta)) {
+    $redirecionar('dados_invalidos');
+}
+
+$mensagem = trim($mensagemBruta);
 
 $tamanhoMensagem = function_exists('mb_strlen')
     ? mb_strlen($mensagem, 'UTF-8')
     : strlen($mensagem);
 
-$tamanhoNome = function_exists('mb_strlen')
-    ? mb_strlen($nome, 'UTF-8')
-    : strlen($nome);
-
-// Validação dos dados
 if (
-    $nome === '' ||
-    $tamanhoNome > 100 ||
+    $nota === false ||
+    $nota === null ||
     $nota < 1 ||
     $nota > 5 ||
     $mensagem === '' ||
     $tamanhoMensagem > 1000
 ) {
-    header("Location: " . BASE_URL . "/?feedback=erro#feedback");
-    exit;
+    $redirecionar('dados_invalidos');
 }
 
-try {
-    $stmt = $pdo->prepare("
-        INSERT INTO portfolio_feedbacks (
-            company_id,
-            nome,
-            nota,
-            mensagem,
-            ativo
-        ) VALUES (?, ?, ?, ?, 1)
-    ");
+// ================================================
+// 6. VALIDAR USUÁRIO E EMPRESA NO BANCO
+// ================================================
 
-    $stmt->execute([
-        $company_id,
+try {
+
+    // Não confiamos somente no papel informado
+    // pela sessão.
+    //
+    // O usuário precisa:
+    // - existir no banco;
+    // - ter papel Aluno;
+    // - pertencer à empresa da sessão;
+    // - estar vinculado a um cadastro de aluno;
+    // - ter uma filial da mesma empresa.
+
+    $usuario = feedbackBuscarAlunoAutorizado(
+        $pdo,
+        $usuarioId,
+        $companyId
+    );
+
+    if (!$usuario) {
+        http_response_code(403);
+        exit('Somente alunos vinculados a esta ' .
+            'academia podem enviar avaliações.');
+    }
+
+    // Se a sessão também identificar um aluno,
+    // ela precisa corresponder ao registro real.
+
+    if (
+        isset($_SESSION['aluno_id']) &&
+        (int) $_SESSION['aluno_id'] !==
+        (int) $usuario['aluno_id']
+    ) {
+        http_response_code(403);
+        exit('Vínculo do aluno inválido.');
+    }
+
+    // O nome é obtido do banco, não do POST.
+
+    $nome = trim(
+        (string) $usuario['name']
+    );
+
+    $tamanhoNome = function_exists('mb_strlen')
+        ? mb_strlen($nome, 'UTF-8')
+        : strlen($nome);
+
+    if (
+        $nome === '' ||
+        $tamanhoNome > 100
+    ) {
+        $redirecionar('dados_invalidos');
+    }
+
+    // ============================================
+    // 7. INSERIR OU ATUALIZAR A AVALIAÇÃO
+    // ============================================
+
+    feedbackSalvarAvaliacao(
+        $pdo,
+        $companyId,
+        $usuarioId,
         $nome,
         $nota,
         $mensagem
-    ]);
+    );
 
-    header("Location: " . BASE_URL . "/?feedback=sucesso#feedback");
-    exit;
+    // ============================================
+    // 8. REDIRECIONAR PARA A ORIGEM
+    // ============================================
 
+    $redirecionar('sucesso');
 } catch (Throwable $e) {
-    header("Location: " . BASE_URL . "/?feedback=erro#feedback");
-    exit;
+
+    error_log(
+        '[GymFlow][Feedback] Falha ao salvar avaliação. ' .
+            'company_id=' . $companyId .
+            '; user_id=' . $usuarioId .
+            '; erro=' . $e->getMessage()
+    );
+
+    $redirecionar('erro');
 }

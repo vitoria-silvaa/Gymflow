@@ -1,196 +1,544 @@
-﻿/* ========================================
-   BIBLIOTECA DE EXERCÃCIOS
-   ======================================== */
+﻿/* ==========================================
+   GYMFLOW - BIBLIOTECA DE EXERCÍCIOS
+   ADMIN / PROFESSOR
+========================================== */
 
-.pagina-cabecalho {
+/* 1. ESTRUTURA DA PÁGINA */
+
+.biblioteca-page {
+    width: 100%;
+    max-width: 1500px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 30px 32px 45px;
+    color: var(--ui-texto);
+}
+
+/* 2. CABEÇALHO */
+
+.biblioteca-page .biblioteca-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #e2e8f0;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--ui-borda);
 }
 
-.pagina-cabecalho h1 {
-    margin: 0 0 5px 0;
-    font-size: 24px;
-    color: #111827;
+.biblioteca-page .biblioteca-etiqueta {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--cor-primaria);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .8px;
 }
 
-.pagina-cabecalho p {
+.biblioteca-page .biblioteca-header h1 {
+    margin: 0 0 8px;
+    color: var(--ui-texto);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.biblioteca-page .biblioteca-header p {
     margin: 0;
-    color: #6b7280;
+    color: var(--ui-texto-suave);
     font-size: 14px;
+    line-height: 1.6;
 }
 
-.pagina-cabecalho .btn {
-    background-color: var(--cor-primaria);
-    color: white;
-    padding: 10px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    transition: background-color 0.2s;
-}
+/* 3. BOTÕES */
 
-.pagina-cabecalho .btn:hover {
-    background-color: var(--cor-primaria-hover);
-}
-
-/* FILTROS */
-.filtros-exercicios {
-    background-color: #ffffff;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    margin-bottom: 30px;
-}
-
-.campo-pesquisa {
-    display: flex;
-    gap: 20px;
-    align-items: flex-end;
-}
-
-.campo-pesquisa div {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.campo-pesquisa label {
+.biblioteca-page .biblioteca-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-raio-sm);
+    font: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: #374151;
-    margin-bottom: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color var(--ui-transicao),
+        border-color var(--ui-transicao),
+        color var(--ui-transicao);
 }
 
-.campo-pesquisa input,
-.campo-pesquisa select {
-    padding: 12px;
-    border: 1px solid #d1d5db;
+.biblioteca-page .biblioteca-btn-primary {
+    background-color: var(--ui-botao-fundo);
+    color: var(--ui-botao-texto);
+}
+
+.biblioteca-page .biblioteca-btn-primary:hover {
+    background-color: var(--ui-botao-fundo-hover);
+    color: var(--ui-botao-texto);
+}
+
+.biblioteca-page .biblioteca-btn-secondary {
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto);
+    border-color: var(--ui-borda);
+}
+
+.biblioteca-page .biblioteca-btn-secondary:hover {
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border-color: var(--cor-borda-forte);
+}
+
+/* 4. ALERTAS */
+
+.biblioteca-page .biblioteca-alerta {
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    border: 1px solid transparent;
     border-radius: 8px;
     font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
+    font-weight: 500;
+    line-height: 1.5;
 }
 
-.campo-pesquisa input:focus,
-.campo-pesquisa select:focus {
-    border-color: var(--cor-primaria);
+.biblioteca-page .biblioteca-alerta-sucesso {
+    background-color: var(--cor-sucesso-fundo);
+    color: #047857;
+    border-color: #a7f3d0;
 }
 
-.botao-pesquisa {
-    flex: 0 0 auto !important;
+.biblioteca-page .biblioteca-alerta-erro {
+    background-color: var(--cor-perigo-fundo);
+    color: #b91c1c;
+    border-color: #fecaca;
 }
 
-.botao-pesquisa button {
-    background-color: var(--cor-primaria);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
+/* 5. FILTROS */
+
+.biblioteca-page .biblioteca-filtros-card {
+    margin-bottom: 28px;
+    padding: 24px;
+    background-color: var(--ui-fundo-card);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-card);
 }
 
-.botao-pesquisa button:hover {
-    background-color: var(--cor-primaria-hover);
+.biblioteca-page .biblioteca-section-title {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--ui-borda);
 }
 
-/* GRID DE EXERCÃCIOS */
-.exercicios-grid {
+.biblioteca-page .biblioteca-section-title h2,
+.biblioteca-page .biblioteca-resultados-header h2 {
+    margin: 0 0 6px;
+    color: var(--ui-texto);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.biblioteca-page .biblioteca-section-title p,
+.biblioteca-page .biblioteca-resultados-header p {
+    margin: 0;
+    color: var(--ui-texto-suave);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.biblioteca-page .biblioteca-filtros-form {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 24px;
+    grid-template-columns:
+        minmax(0, 1.4fr)
+        minmax(0, 1fr)
+        auto;
+    align-items: end;
+    gap: 16px;
 }
 
-.exercicio-card {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
+.biblioteca-page .biblioteca-campo {
     display: flex;
     flex-direction: column;
+    gap: 7px;
+    min-width: 0;
 }
 
-.exercicio-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+.biblioteca-page .biblioteca-campo label {
+    margin: 0;
+    color: var(--ui-texto);
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.exercicio-midia {
+/* 6. CAMPOS DE PESQUISA */
+
+.biblioteca-page .biblioteca-campo input,
+.biblioteca-page .biblioteca-campo select {
     width: 100%;
-    height: 200px;
-    background-color: #f3f4f6;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px;
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+    border: 1px solid var(--ui-input-borda);
+    border-radius: var(--ui-raio-sm);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color var(--ui-transicao);
+}
+
+.biblioteca-page .biblioteca-campo input:hover,
+.biblioteca-page .biblioteca-campo select:hover {
+    border-color: var(--cor-borda-forte);
+}
+
+.biblioteca-page .biblioteca-campo input:focus,
+.biblioteca-page .biblioteca-campo select:focus {
+    border-color: var(--ui-input-foco);
+    outline: 2px solid var(--ui-input-foco);
+    outline-offset: 1px;
+}
+
+.biblioteca-page .biblioteca-campo input::placeholder {
+    color: var(--ui-texto-suave);
+}
+
+.biblioteca-page .biblioteca-campo select option {
+    background-color: var(--ui-input-fundo);
+    color: var(--ui-input-texto);
+}
+
+.biblioteca-page .biblioteca-filtros-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.biblioteca-page .biblioteca-filtro-ajuda {
+    margin: 14px 0 0;
+    color: var(--ui-texto-suave);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* 7. RESULTADOS */
+
+.biblioteca-page .biblioteca-resultados {
+    width: 100%;
+}
+
+.biblioteca-page .biblioteca-resultados-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.biblioteca-page .biblioteca-contador {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    background-color: var(--ui-fundo-card);
+    color: var(--ui-texto-suave);
+    border: 1px solid var(--ui-borda);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 8. GRID E CARDS DOS EXERCÍCIOS */
+
+.biblioteca-page .exercicios-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.biblioteca-page .exercicio-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background-color: var(--ui-fundo-card);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-card);
+    transition:
+        box-shadow var(--ui-transicao),
+        border-color var(--ui-transicao);
+}
+
+.biblioteca-page .exercicio-card:hover {
+    border-color: var(--cor-borda-forte);
+    box-shadow: var(--ui-sombra-hover);
+}
+
+/* 9. IMAGENS E VÍDEOS */
+
+.biblioteca-page .exercicio-midia {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9ca3af;
+    width: 100%;
+    height: 210px;
+    overflow: hidden;
+    background-color: var(--cor-superficie-secundaria);
+    border-bottom: 1px solid var(--ui-borda);
 }
 
-.exercicio-info {
-    padding: 16px;
-    flex: 1;
+.biblioteca-page .exercicio-midia img,
+.biblioteca-page .exercicio-midia video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: var(--cor-superficie-secundaria);
 }
 
-.exercicio-info h3 {
-    margin: 0 0 8px 0;
-    font-size: 16px;
-    color: #111827;
-}
-
-.exercicio-grupo {
-    display: inline-block;
-    background-color: #e0f2fe;
-    color: #0369a1;
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.exercicio-acoes {
+.biblioteca-page .exercicio-sem-midia {
     display: flex;
-    border-top: 1px solid #f3f4f6;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    color: var(--ui-texto-suave);
+    text-align: center;
 }
 
-.exercicio-acoes a {
+.biblioteca-page .exercicio-sem-midia span {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.biblioteca-page .exercicio-sem-midia p {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* 10. INFORMAÇÕES DOS EXERCÍCIOS */
+
+.biblioteca-page .exercicio-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
     flex: 1;
-    text-align: center;
-    padding: 12px;
-    text-decoration: none;
-    font-size: 14px;
+    min-width: 0;
+    padding: 20px;
+}
+
+.biblioteca-page .exercicio-grupo {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 6px 10px;
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--ui-texto-suave);
+    border-radius: var(--ui-raio-sm);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.biblioteca-page .exercicio-info h3 {
+    width: 100%;
+    margin: 0;
+    color: var(--ui-texto);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* 11. AÇÕES DOS CARDS */
+
+.biblioteca-page .exercicio-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--ui-borda);
+}
+
+.biblioteca-page .exercicio-acoes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-raio-sm);
+    font-size: 13px;
     font-weight: 600;
-    color: #4b5563;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-.exercicio-acoes a:hover {
-    background-color: #f9fafb;
-    color: var(--cor-primaria);
-}
-
-.exercicio-acoes a.excluir:hover {
-    color: #ef4444;
-}
-
-.exercicio-acoes a + a {
-    border-left: 1px solid #f3f4f6;
-}
-
-.nenhum-exercicio {
-    grid-column: 1 / -1;
+    text-decoration: none;
     text-align: center;
-    padding: 40px;
-    background: #ffffff;
-    border-radius: 12px;
-    color: #6b7280;
+    cursor: pointer;
+    transition:
+        background-color var(--ui-transicao),
+        border-color var(--ui-transicao),
+        color var(--ui-transicao);
 }
 
-.nenhum-exercicio h3 {
-    color: #111827;
-    margin-bottom: 10px;
+/* Editar */
+
+.biblioteca-page .exercicio-acoes .exercicio-btn-editar {
+    background-color: var(--ui-fundo-pagina);
+    color: var(--ui-texto);
+    border-color: var(--ui-borda);
+}
+
+.biblioteca-page .exercicio-acoes .exercicio-btn-editar:hover {
+    background-color: var(--cor-superficie-secundaria);
+    color: var(--ui-texto);
+    border-color: var(--cor-borda-forte);
+}
+
+/* Excluir */
+
+.biblioteca-page .exercicio-acoes .exercicio-btn-excluir {
+    background-color: var(--cor-perigo-fundo);
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.biblioteca-page .exercicio-acoes .exercicio-btn-excluir:hover {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* 12. ESTADO VAZIO */
+
+.biblioteca-page .nenhum-exercicio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 55px 24px;
+    background-color: var(--ui-fundo-card);
+    border: 1px dashed var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    text-align: center;
+}
+
+.biblioteca-page .nenhum-exercicio-icone {
+    font-size: 40px;
+    color: var(--cor-texto-discreto);
+}
+
+.biblioteca-page .nenhum-exercicio h3 {
+    margin: 0;
+    color: var(--ui-texto);
+    font-size: 19px;
+}
+
+.biblioteca-page .nenhum-exercicio p {
+    max-width: 440px;
+    margin: 0 0 10px;
+    color: var(--ui-texto-suave);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 13. ESTADOS NO TEMA ESCURO */
+
+:root[data-theme="dark"]
+.biblioteca-page .biblioteca-alerta-sucesso {
+    background-color: #15372a;
+    color: #86efac;
+    border-color: #286344;
+}
+
+:root[data-theme="dark"]
+.biblioteca-page .biblioteca-alerta-erro,
+
+:root[data-theme="dark"]
+.biblioteca-page .exercicio-acoes .exercicio-btn-excluir {
+    background-color: #3f2027;
+    color: #fca5a5;
+    border-color: #7f3540;
+}
+
+:root[data-theme="dark"]
+.biblioteca-page .exercicio-acoes .exercicio-btn-excluir:hover {
+    background-color: #57272f;
+    color: #fecaca;
+}
+
+/* 14. ACESSIBILIDADE */
+
+.biblioteca-page a:focus-visible,
+.biblioteca-page button:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+/* 15. RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+
+    .biblioteca-page .exercicios-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .biblioteca-page .biblioteca-filtros-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .biblioteca-page .biblioteca-filtros-acoes {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .biblioteca-page {
+        padding: 22px 18px 35px;
+    }
+
+    .biblioteca-page .biblioteca-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .biblioteca-page .biblioteca-header h1 {
+        font-size: 25px;
+    }
+
+    .biblioteca-page .biblioteca-header > .biblioteca-btn {
+        align-self: flex-start;
+    }
+
+    .biblioteca-page .biblioteca-filtros-card {
+        padding: 18px;
+    }
+
+    .biblioteca-page .biblioteca-filtros-form {
+        grid-template-columns: 1fr;
+    }
+
+    .biblioteca-page .biblioteca-filtros-acoes {
+        grid-column: auto;
+        flex-wrap: wrap;
+    }
+
+    .biblioteca-page .exercicios-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .biblioteca-page .exercicio-midia {
+        height: 230px;
+    }
 }
