@@ -704,8 +704,7 @@ if ($acao === 'login') {
     }
 
     require __DIR__ . '/../views/login/redefinir_senha.php';
-
-    } else {
+} else {
     header("Location: " . $baseUrl . "?acao=login");
     exit;
 }
