@@ -15,6 +15,12 @@
     flex-wrap: nowrap;
 }
 
+/* Evita que imagens ultrapassem a largura do conteúdo */
+main img {
+    max-width: 100%;
+    display: block;
+}
+
 /* logo */
 .portfolio-logo {
     flex-shrink: 0;
@@ -146,6 +152,8 @@
     object-fit: cover;
     object-position: center;
 }
+
+
 
 .hero-slide-vazio {
     background-color: var(--portfolio-secondary);
@@ -1494,7 +1502,18 @@
             var(--portfolio-primary) 24%,
             transparent);
 }
+/* Logos do Wellhub e TotalPass */
+.parceiro-icone-imagem {
+    overflow: hidden;
+    padding: 0;
+}
 
+.parceiro-icone-imagem img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
 .parceiro-icone-totalpass {
     border-radius: 12px;
     font-size: 14px;
@@ -2852,9 +2871,22 @@ html {
 }
 
 /* Imagens dos cards */
+/* Imagens responsivas dos cards */
 .modalidade-imagem img,
 .unidade-imagem img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
     transition: transform 0.5s ease;
+}
+
+/* Área da imagem da unidade */
+.unidade-imagem {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
 }
 
 /* =========================================
@@ -3348,5 +3380,11 @@ html {
 
     .portfolio-header .portfolio-acoes {
         grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .hero-slide img {
+        object-fit: cover;
+        object-position: right center;
     }
 }

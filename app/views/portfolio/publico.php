@@ -190,13 +190,6 @@ include __DIR__ . '/../shared/portfolio_header.php';
                                 <?= htmlspecialchars($mod['description'] ?? '') ?>
                             </p>
 
-                            <a
-                                href="#"
-                                class="modalidade-saiba-mais">
-
-                                Saiba mais →
-
-                            </a>
 
                         </div>
 
